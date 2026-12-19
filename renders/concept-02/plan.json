@@ -1,0 +1,64 @@
+{
+ "image": [
+  2400,
+  1350
+ ],
+ "camera": "plan",
+ "pins": [
+  {
+   "id": "deck",
+   "name": "Deck and pool",
+   "sqft": 340,
+   "x": 0.76863,
+   "y": 0.7409
+  },
+  {
+   "id": "living",
+   "name": "Living room, double height",
+   "sqft": 590,
+   "x": 0.55453,
+   "y": 0.44872
+  },
+  {
+   "id": "dining",
+   "name": "Dining",
+   "sqft": 190,
+   "x": 0.50121,
+   "y": 0.26618
+  },
+  {
+   "id": "kitchen",
+   "name": "Kitchen",
+   "sqft": 160,
+   "x": 0.44724,
+   "y": 0.18735
+  },
+  {
+   "id": "bed",
+   "name": "Guest bedroom",
+   "sqft": 260,
+   "x": 0.30108,
+   "y": 0.48287
+  },
+  {
+   "id": "bath",
+   "name": "Ensuite",
+   "sqft": 110,
+   "x": 0.23398,
+   "y": 0.31784
+  },
+  {
+   "id": "stair",
+   "name": "Stairs to three bedrooms and the roof terrace",
+   "x": 0.37869,
+   "y": 0.29749
+  },
+  {
+   "id": "foyer",
+   "name": "Entrance",
+   "sqft": 110,
+   "x": 0.39715,
+   "y": 0.64467
+  }
+ ]
+}

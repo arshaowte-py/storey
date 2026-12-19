@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive 3D websites for real estate developers – Storey</title>
+<meta name="description" content="Storey is a Pune studio building interactive 3D websites for real estate developers. Try a concept, choose a floor and explore a home in 360°.">
+<meta property="og:title" content="Interactive 3D websites for real estate developers – Storey">
+<meta property="og:description" content="Storey is a Pune studio building interactive 3D websites for real estate developers. Try a concept, choose a floor and explore a home in 360°.">
+<meta property="og:image" content="renders/concept-01/hero_night.jpg">
+<meta name="theme-color" content="#1a1917">
+<link rel="preload" href="fonts/newsreader-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#product">Skip to what we make</a>
+
+<header class="bar">
+  <a class="wordmark" href="#top">Storey</a>
+  <nav class="nav" id="nav" aria-label="Sections">
+    <a href="#product">What you get</a>
+    <a href="#work">Concepts</a>
+    <a href="#process">How it works</a>
+    <a href="#packages">Packages</a>
+    <a href="#faq">Questions</a>
+  </nav>
+  <a class="btn btn-brass btn-sm" href="#talk">Talk to us</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+
+<main id="top">
+  <!-- Hero: the product itself. Floors of Concept 01 light up with their status; tap one. -->
+  <section class="hero" aria-label="Introduction">
+    <div class="hero-art">
+      <img class="hero-img hero-day" data-photo="concept-01/hero_day.jpg" alt="" aria-hidden="true">
+      <img class="hero-img hero-night" data-photo="concept-01/hero_night.jpg" alt="Twin residential towers lit at dusk above a landscaped podium, Kalyani Nagar, Pune" fetchpriority="high">
+      <svg class="hero-svg" viewBox="0 0 1 1" preserveAspectRatio="none" aria-label="Floors of the two towers"></svg>
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-card" aria-live="polite" hidden>
+      <p class="hc-k"></p>
+      <p class="hc-t"></p>
+      <dl class="hc-f"></dl>
+      <p class="hc-s"></p>
+      <p class="hc-go">Click to step inside</p>
+    </div>
+    <div class="hero-copy">
+      <h1>Interactive 3D websites for real estate developers</h1>
+      <p class="lede">Buyers explore a home in 3D. When they enquire, your sales team sees exactly which tower and floor they chose.</p>
+      <div class="actions">
+        <button class="btn btn-brass" type="button" data-demo>Try the demo</button>
+        <a class="link-btn hero-pilot" href="#talk" data-package="Pilot">or start a pilot</a>
+      </div>
+    </div>
+    <div class="hero-foot">
+      <p class="hero-live"><span class="pulse" aria-hidden="true"></span>Original Storey concept · Not for sale · Sample availability</p>
+      <div class="seg hero-time" role="radiogroup" aria-label="Time of day">
+        <button type="button" role="radio" aria-checked="false" data-ht="day">Day</button>
+        <button type="button" role="radio" aria-checked="true" data-ht="night">Dusk</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Three things a builder should know first -->
+  <section class="proof" aria-labelledby="proof-h">
+    <h2 id="proof-h" class="sr-only">Why developers use Storey</h2>
+    <ul class="wrap proof-row">
+      <li>
+        <h3 class="proof-h">Share a link on WhatsApp</h3>
+        <p>Buyers open it in the browser on their phone or laptop. No app to install.</p>
+      </li>
+      <li>
+        <h3 class="proof-h">Show availability from your team’s sheet</h3>
+        <p>Your team keeps its sheet up to date. The site shows which homes are available.</p>
+      </li>
+      <li>
+        <h3 class="proof-h">See which home the buyer chose</h3>
+        <p>Each enquiry names the tower, floor and room the buyer looked at.</p>
+      </li>
+    </ul>
+    <div class="wrap"><p class="built-for">Built for
+      <button type="button" data-filter="Apartments">apartments</button>,
+      <button type="button" data-filter="Villas">villas</button>,
+      <button type="button" data-filter="Plots">plots</button>,
+      <button type="button" data-filter="Workspace">workspaces</button> and
+      <button type="button" data-filter="Township">townships</button>.
+    </p></div>
+  </section>
+
+  <!-- What you get -->
+  <section id="product" class="product">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>What a Storey site does.</h2>
+        <p>One 3D model of your project, built from your drawings, works across every place you sell.</p>
+      </div>
+
+      <div class="car" role="region" aria-roledescription="carousel" aria-label="What a Storey site does">
+        <div class="car-track">
+
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="1 of 5: Everywhere you sell" data-motion="channels">
+            <div class="s-media s-ch">
+              <figure class="ch ch-web"><img data-photo="concept-01/hero_night.jpg" src="renders/concept-01/hero_night.jpg" alt="" loading="lazy"><figcaption>Your website</figcaption><i class="ch-bar"></i></figure>
+              <figure class="ch ch-reel"><img data-photo="concept-02/hero_night.jpg" src="renders/concept-02/hero_night.jpg" alt="" loading="lazy"><figcaption>Reels</figcaption></figure>
+              <figure class="ch ch-kiosk"><img data-photo="concept-04/hero_night.jpg" src="renders/concept-04/hero_night.jpg" alt="" loading="lazy"><figcaption>Site office kiosk</figcaption></figure>
+              <figure class="ch ch-hoard"><img data-photo="concept-05/hero_day.jpg" src="renders/concept-05/hero_day.jpg" alt="" loading="lazy"><figcaption>Hoardings</figcaption></figure>
+              <figure class="ch ch-broch"><img data-photo="concept-03/hero_day.jpg" src="renders/concept-03/hero_day.jpg" alt="" loading="lazy"><figcaption>Brochures</figcaption></figure>
+            </div>
+            <div class="s-copy">
+              <h3>One model, everywhere you sell.</h3>
+              <ul class="ticks">
+                <li>Your website, where buyers explore and enquire.</li>
+                <li>A touchscreen version for your site office and launch events.</li>
+                <li>Images for reels, hoardings and brochures, rendered from the same 3D.</li>
+                <li>When plans change, we revise the model and reissue the files.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 5: 3D project model" data-motion="floors">
+            <div class="s-media">
+              <img data-photo="concept-01/hero_day.jpg" src="renders/concept-01/hero_day.jpg" alt="Twin residential towers in their real surroundings, Kalyani Nagar" loading="lazy">
+              <svg class="s-floors" viewBox="0 0 1.7778 1" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+              <p class="s-chip" aria-hidden="true"><span class="s-chip-k">Tower A</span> <span class="s-chip-t">Floor 18</span> <span class="s-chip-l">Sample availability</span> <span class="s-chip-s">Available</span></p>
+            </div>
+            <div class="s-copy">
+              <h3>Explore your project in 3D.</h3>
+              <ul class="ticks">
+                <li>Every tower, floor and home, modelled from your plans in your finishes.</li>
+                <li>Set in its real surroundings, with roads, landmarks and the view.</li>
+                <li>Buyers tap a floor, villa or plot to see its size and status.</li>
+              </ul>
+              <button class="btn btn-ghost" type="button" data-open-concept="0">Try it on Concept 01</button>
+            </div>
+          </article>
+
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 5: Walk-in 360° homes" data-motion="pan">
+            <div class="s-media s-pan" role="img" aria-label="A villa living room seen in 360 degrees, panning slowly from the garden window past the sofa">
+              <div class="s-pan-img"></div>
+              <p class="s-hint" aria-hidden="true">Illustrative 360° view</p>
+            </div>
+            <div class="s-copy">
+              <h3>Stand in the home.</h3>
+              <ul class="ticks">
+                <li>Explore selected rooms in 360°.</li>
+                <li>Drag to look around each room.</li>
+                <li>A link to one room your team can send to a buyer abroad.</li>
+              </ul>
+              <button class="btn btn-ghost" type="button" data-open-concept="1" data-view="2">Step inside a villa</button>
+            </div>
+          </article>
+
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="4 of 5: Available homes" data-motion="inventory">
+            <div class="s-media mock">
+              <div class="avail" aria-hidden="true">
+                <p class="av-h"><b>Twin towers</b><span>Sample availability</span></p>
+                <div class="av-towers"><div class="av-t" data-t="A"><ol></ol><p>Tower A</p></div><div class="av-t" data-t="B"><ol></ol><p>Tower B</p></div></div>
+                <p class="av-sum"></p>
+              </div>
+            </div>
+            <div class="s-copy">
+              <h3>Every floor, at a glance.</h3>
+              <ul class="ticks">
+                <li>Your team updates the sheet it already keeps.</li>
+                <li>The 3D model colours each floor, villa or plot to match.</li>
+                <li>If an update is late, buyers are asked to check with sales.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="5 of 5: Buyer card" data-motion="lead">
+            <div class="s-media mock">
+              <div class="bc" aria-label="Sample buyer card">
+                <div class="bc-top"><span class="bc-av" aria-hidden="true">NS</span><div><b>Neha Sharma</b><small>Sample buyer · not a real person</small></div><span class="bc-tag">High interest</span></div>
+                <dl class="bc-rows">
+                  <div><dt>Looking at</dt><dd>Tower A · Floor 12 · Home A-1201<small>4 BHK · about 3,490 sq ft</small></dd></div>
+                  <div><dt>Explored</dt><dd>Living room and main bedroom in 360°<small>Compared floors 9, 12 and 14</small></dd></div>
+                  <div><dt>Visits</dt><dd>3 visits in 5 days<small>Came from an Instagram ad</small></dd></div>
+                  <div><dt>Asked for</dt><dd>A callback about price</dd></div>
+                </dl>
+                <p class="bc-next"><span>Next step</span>Call today and offer a site visit</p>
+              </div>
+            </div>
+            <div class="s-copy">
+              <h3>Know each buyer before you call.</h3>
+              <ul class="ticks">
+                <li>Every enquiry comes with the home, the rooms and the floors the buyer explored.</li>
+                <li>Sent to WhatsApp, email or a supported sales system, agreed when we plan the project.</li>
+                <li>See which floors and rooms get the most attention.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+        <div class="car-nav">
+          <div class="car-dots" role="group" aria-label="Choose a slide">
+            <button type="button" aria-current="true"><span class="cd-l">Everywhere you sell</span><i></i></button>
+            <button type="button"><span class="cd-l">3D project model</span><i></i></button>
+            <button type="button"><span class="cd-l">Walk-in 360° homes</span><i></i></button>
+            <button type="button"><span class="cd-l">Available homes</span><i></i></button>
+            <button type="button"><span class="cd-l">Buyer enquiries</span><i></i></button>
+          </div>
+          <p class="car-count" aria-live="polite">1 of 5 · Everywhere you sell</p>
+          <div class="car-btns">
+            <button type="button" class="car-play" aria-label="Pause the slides">Pause</button>
+            <button type="button" class="car-prev" aria-label="Previous slide">&lsaquo;</button>
+            <button type="button" class="car-next" aria-label="Next slide">&rsaquo;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What the buyer does -->
+  <section id="why" class="why">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>What can a buyer see before a site visit?</h2>
+        <div>
+          <p>Most launches share renders, a PDF brochure and a walkthrough video. A Storey site lets buyers explore the home itself.</p>
+        </div>
+      </div>
+      <h3 class="why-sub">What your buyer does</h3>
+      <ol class="why-steps">
+        <li><span class="step-n">1</span><h4>Pick a floor</h4><p>Each floor shows its size and availability.</p></li>
+        <li><span class="step-n">2</span><h4>See the layout</h4><p>Lift the roof to see the home room by room.</p></li>
+        <li><span class="step-n">3</span><h4>Explore a room</h4><p>Look around selected rooms in 360°.</p></li>
+        <li><span class="step-n">4</span><h4>Preview the enquiry</h4><p>See exactly what your sales team receives.</p></li>
+      </ol>
+      <div class="sample" id="sample">
+        <div class="sample-copy">
+          <h3 class="why-sub">What your team sees</h3>
+          <p>This is the enquiry your sales team would receive from the demo. It updates with whatever you choose in the towers above or in any concept.</p>
+          <div class="pilot-mini">
+            <h4>Start with one image</h4>
+            <p>We’ll make it interactive so buyers can choose a floor, villa or plot.</p>
+            <a class="btn btn-brass" href="#talk" data-package="Pilot">Start a pilot</a>
+          </div>
+        </div>
+        <div class="lead sample-card" aria-live="polite">
+          <p class="lead-from">Sample enquiry</p>
+          <dl>
+            <div><dt>Project</dt><dd data-q="project">Twin towers</dd></div>
+            <div><dt>Home</dt><dd data-q="home">Tower A · Floor 18</dd></div>
+            <div><dt>Room</dt><dd data-q="room">Living room</dd></div>
+          </dl>
+          <p class="lead-to">Your team can follow up on this home. Original Storey concept · Sample data.</p>
+        </div>
+      </div>
+    </div>
+    <figure class="why-strip">
+      <img src="renders/concept-01/photo/cut_night.jpg" alt="A four-bedroom apartment with its roof lifted off, every room lit at dusk" loading="lazy">
+      <figcaption class="wrap">The roof lifted off a home in Concept 01. Buyers open it like this on their phone.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Work -->
+  <section id="work" class="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Five original concepts.</h2>
+        <p>Designed by Storey for Pune locations, one for each kind of development. These concepts are not for sale. Open one and explore it the way a buyer would.</p>
+      </div>
+      <div class="cx">
+        <div class="cx-list" role="tablist" aria-label="Concepts" aria-orientation="vertical"></div>
+        <div class="cx-view" role="tabpanel" aria-live="polite">
+          <button class="p-media cx-media" type="button">
+            <img class="p-day" alt=""><img class="p-night" alt="" aria-hidden="true">
+            <span class="p-tag"></span>
+          </button>
+          <div class="cx-body">
+            <div class="p-row"><h3 class="p-title"></h3><p class="p-num"></p></div>
+            <p class="p-place"></p>
+            <p class="p-text"></p>
+            <dl class="p-facts"></dl>
+            <p class="cx-jump-h">Jump to</p>
+            <div class="cx-jump"></div>
+            <p class="cx-note">Original Storey concept · Not for sale · Sample availability</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="process" class="process">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>From your drawings to a live website.</h2>
+        <p>Share your plans. Review the 3D model on a private link. Approve it for launch on your website.</p>
+      </div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><h3>Share what you have</h3><p>For a pilot, one existing project image. For a full model, your plans and finishes.</p>
+          <p class="accepts">We work from AutoCAD, Revit, SketchUp, ArchiCAD, 3ds Max, PDF plans or simply your brochure.</p></li>
+        <li><span class="step-n">2</span><h3>We build it in 3D</h3><p>Every floor, home and facade, modelled from your plans in your materials and set in its real surroundings.</p></li>
+        <li><span class="step-n">3</span><h3>Review it together</h3><p>You walk through it on a private link and ask for changes.</p></li>
+        <li><span class="step-n">4</span><h3>Approve it for launch</h3><p>On your website, with availability from your team’s sheet. Enquiries go to the channel you choose.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Packages -->
+  <section id="packages" class="packages">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Choose a starting point.</h2>
+        <p>Quotes on request. Every package is priced on the size of your project.</p>
+      </div>
+      <ol class="tiers">
+        <li class="tier">
+          <h3>Pilot</h3>
+          <p class="tier-line">Let buyers pick a home on one image.</p>
+          <ul class="ticks">
+            <li>We make one of your existing project images interactive.</li>
+            <li>Buyers choose a floor, villa or plot and see its availability.</li>
+            <li>Your sales team receives the home they chose.</li>
+            <li>Review how buyers used it and decide what to build next.</li>
+          </ul>
+          <a class="btn btn-brass" href="#talk" data-package="Pilot">Start a pilot</a>
+        </li>
+        <li class="tier">
+          <h3>Project</h3>
+          <p class="tier-line">Build a 3D site with selected rooms in 360°.</p>
+          <ul class="ticks">
+            <li>A 3D model of the project from your plans, in its real surroundings.</li>
+            <li>A picker for every floor, villa or plot.</li>
+            <li>Selected rooms in 360°.</li>
+            <li>Day and dusk views.</li>
+            <li>Availability from your team’s sheet, enquiries to your chosen channel.</li>
+          </ul>
+          <a class="btn btn-ghost" href="#talk" data-package="Project">Plan a project</a>
+        </li>
+        <li class="tier">
+          <h3>Township</h3>
+          <p class="tier-line">Let buyers explore each phase on one map.</p>
+          <ul class="ticks">
+            <li>Everything in Project, across every phase.</li>
+            <li>A masterplan that opens phase by phase as you launch.</li>
+            <li>Parks, amenities and the high street to explore.</li>
+            <li>Sales-lounge kiosk and marketing images quoted separately.</li>
+          </ul>
+          <a class="btn btn-ghost" href="#talk" data-package="Township">Plan a township</a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Questions -->
+  <section id="faq" class="faq">
+    <div class="wrap faq-grid">
+      <h2>Questions developers ask.</h2>
+      <div class="qs">
+        <details>
+          <summary>Do buyers need an app?</summary>
+          <p>No. Share a link on WhatsApp. It opens in their browser.</p>
+        </details>
+        <details>
+          <summary>What should we send?</summary>
+          <p>One image for a pilot. For a full model, start with your plans and finishes.</p>
+        </details>
+        <details>
+          <summary>How does availability work?</summary>
+          <p>Your team updates its sheet. The site shows which homes are available. If an update is late, buyers are asked to check with sales.</p>
+        </details>
+        <details>
+          <summary>Where do enquiries go?</summary>
+          <p>Choose WhatsApp, email or a supported sales system when we plan the project. Each enquiry names the home the buyer chose.</p>
+        </details>
+        <details>
+          <summary>How long will it take?</summary>
+          <p>We’ll confirm the timeline with your quote.</p>
+        </details>
+        <details>
+          <summary>What affects the quote?</summary>
+          <p>The number of buildings, layouts and features you need.</p>
+        </details>
+        <details>
+          <summary>Can we test it on our sales team’s phones?</summary>
+          <p>Yes. You get a private link to try on your team’s phones before anything goes live.</p>
+        </details>
+        <details>
+          <summary>What will we review after the pilot?</summary>
+          <p>How many people opened it, which homes they chose and the enquiries that came in, where tracking is available.</p>
+        </details>
+        <details>
+          <summary>Who handles changes after launch?</summary>
+          <p>Support and changes after launch are agreed in your quote.</p>
+        </details>
+        <details>
+          <summary>Are these projects for sale?</summary>
+          <p>No. All five are original Storey concepts with sample availability.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Talk to us -->
+  <section id="talk" class="talk">
+    <div class="wrap talk-grid">
+      <div class="talk-copy">
+        <h2>Tell us about your project.</h2>
+        <p>We’ll contact you to discuss your project and prepare a quote.</p>
+        <p class="talk-direct" hidden>Prefer to talk now? <a class="wa-link" href="#">Message us on WhatsApp</a><span class="mail-sep">, or write to </span><a class="mail-link" href="#"></a></p>
+      </div>
+      <!-- Netlify needs to see this form at deploy time; the showroom's request sheet posts to it -->
+      <form name="callback" data-netlify="true" hidden><input name="name"><input name="phone"><input name="request"><input name="home"><input name="page"></form>
+      <form class="talk-form" name="talk" method="POST" data-netlify="true" netlify-honeypot="company-website" novalidate>
+        <input type="hidden" name="form-name" value="talk">
+        <input type="hidden" name="selection" value="">
+        <p class="hp"><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
+        <p class="req-note">* Required fields</p>
+        <div class="row3">
+          <label>Name *<input name="name" autocomplete="name" required aria-describedby="e-name"><small class="f-err" id="e-name"></small></label>
+          <label>Company *<input name="company" autocomplete="organization" required aria-describedby="e-company"><small class="f-err" id="e-company"></small></label>
+          <label>Phone or WhatsApp *<input name="phone" type="tel" autocomplete="tel" required inputmode="tel" aria-describedby="e-phone"><small class="f-err" id="e-phone"></small></label>
+        </div>
+        <p class="sel-line" hidden>From the demo: <span class="sel-text"></span> <button type="button" class="sel-x">Remove</button></p>
+        <details class="more">
+          <summary>Add project details (optional)</summary>
+          <div class="row2">
+            <label>Email<input name="email" type="email" autocomplete="email" aria-describedby="e-email"><small class="f-err" id="e-email"></small></label>
+            <label>Property type
+              <select name="property-type"><option value="">Select type</option><option>Apartments</option><option>Villas or row houses</option><option>Plotted development</option><option>Workspace or commercial</option><option>Township or mixed use</option></select>
+            </label>
+          </div>
+          <div class="row2">
+            <label>Package
+              <select name="package"><option>Not sure yet</option><option>Pilot</option><option>Project</option><option>Township</option></select>
+            </label>
+            <label>Stage
+              <select name="stage"><option value="">Select stage</option><option>Pre-launch</option><option>Launched, under construction</option><option>Ready to move</option></select>
+            </label>
+          </div>
+          <label>Project location<input name="location" placeholder="e.g. Baner, Pune"></label>
+          <label>Notes<textarea name="message" rows="3" placeholder="Towers, floors, launch date, what you want buyers to see"></textarea></label>
+        </details>
+        <button class="btn btn-brass" type="submit">Send enquiry</button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="wordmark wordmark-foot">Storey</p>
+      <p class="muted">3D websites for real estate developers. Based in Pune.</p>
+    </div>
+    <nav aria-label="Site">
+      <h2 class="foot-h">Site</h2>
+      <a href="#product">What you get</a><a href="#work">Concepts</a><a href="#process">How it works</a><a href="#packages">Packages</a><a href="#faq">Questions</a>
+    </nav>
+    <div>
+      <h2 class="foot-h">Explore original concepts</h2>
+      <ul class="foot-concepts"></ul>
+    </div>
+    <div>
+      <h2 class="foot-h">Contact</h2>
+      <a href="#talk">Tell us about your project</a>
+    </div>
+  </div>
+  <div class="wrap"><p class="foot-note muted">All five concepts are original designs by Storey, not real developments.</p></div>
+</footer>
+
+<!-- Showroom: full-screen explorer for every project -->
+<dialog class="sr" aria-label="Project showroom">
+  <div class="sr-stage"><div class="sr-art">
+    <img class="sr-img sr-a" alt="">
+    <img class="sr-img sr-b" alt="" aria-hidden="true">
+    <svg class="sr-svg" viewBox="0 0 1 1" preserveAspectRatio="none"></svg>
+    <div class="sr-spots"></div>
+  </div></div>
+  <div class="sr-shade" aria-hidden="true"></div>
+
+  <header class="sr-top">
+    <button class="sr-proj" type="button" aria-expanded="false" aria-controls="sr-projects"><span class="sr-pt"></span><span class="sr-ps"></span></button>
+    <nav class="sr-levels" aria-label="Views"></nav>
+    <div class="sr-acts">
+      <button class="sr-book" type="button">Discuss my project</button>
+      <button class="sr-x" type="button" aria-label="Close the showroom">&times;</button>
+    </div>
+  </header>
+  <p class="sr-hint" aria-live="polite"></p>
+
+  <aside class="sr-card" aria-live="polite" hidden></aside>
+
+  <div class="sr-bottom">
+    <div class="sr-intro"><p class="sr-k"></p><h2 class="sr-title"></h2></div>
+    <div class="sr-rooms" role="list"></div>
+  </div>
+
+  <div class="sr-time" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+    <input type="range" min="0" max="100" value="100" aria-label="Time of day">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <output class="sr-clock">7:10 PM</output>
+  </div>
+
+  <div class="sr-projects" id="sr-projects" hidden>
+    <p class="sr-pj-h">All projects</p>
+    <ol class="sr-pj"></ol>
+  </div>
+
+  <div class="sr-room" hidden>
+    <div class="rc" role="dialog" aria-modal="true" aria-labelledby="rc-name">
+      <div class="rc-view"></div>
+      <div class="rc-compass" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path class="rc-cone" d="M20 20 L12 4 A18 18 0 0 1 28 4 Z"/></svg>
+        <p><span class="rc-deg">0&deg;</span><small>Drag to look around</small></p>
+      </div>
+      <button class="rc-x" type="button" aria-label="Close the room">&times;</button>
+      <button class="rc-next" type="button" hidden></button>
+      <div class="rc-foot">
+        <div><p class="rc-crumb"></p><p class="rc-title"><span id="rc-name" class="rc-name"></span><span class="rc-line"></span></p></div>
+        <button class="sr-book rc-book" type="button">Discuss my project</button>
+      </div>
+    </div>
+  </div>
+  <div class="sr-ask" hidden>
+    <div class="ask" role="dialog" aria-modal="true" aria-labelledby="ask-t">
+      <button class="ask-x rc-x" type="button" aria-label="Close">&times;</button>
+      <p class="ask-t" id="ask-t">Request a callback</p>
+      <p class="ask-u"></p>
+      <form class="ask-form" novalidate>
+        <label>Name<input name="aname" autocomplete="name"></label>
+        <label>Phone or WhatsApp<input name="aphone" type="tel" inputmode="tel" autocomplete="tel"></label>
+        <label class="ask-ok"><input type="checkbox" name="aok"> I agree to be contacted about this home.</label>
+        <p class="ask-err" role="alert"></p>
+        <button class="sr-book" type="submit">Send request</button>
+        <p class="ask-fine">Prices are shared by the sales team, not on the website.</p>
+      </form>
+      <div class="ask-done" hidden>
+        <p class="ask-ok-t">Thanks. The sales team will call you back.</p>
+        <p class="ask-fine">They’ll know which home you looked at.</p>
+      </div>
+    </div>
+  </div>
+  <p class="sr-note">Original Storey concept · Not for sale · Sample availability</p>
+</dialog>
+
+<script type="module" src="js/site.js"></script>
+</body>
+</html>

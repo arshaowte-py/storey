@@ -1,0 +1,45 @@
+{
+ "image": [
+  2400,
+  1350
+ ],
+ "camera": "cutaway",
+ "floor": 6,
+ "zones": [
+  {
+   "id": "desks",
+   "name": "Open desks",
+   "seats": 48,
+   "x": 0.41091,
+   "y": 0.62288
+  },
+  {
+   "id": "desks2",
+   "name": "Open desks",
+   "seats": 48,
+   "x": 0.62907,
+   "y": 0.44682
+  },
+  {
+   "id": "cabins",
+   "name": "Private cabins",
+   "seats": 5,
+   "x": 0.30426,
+   "y": 0.47878
+  },
+  {
+   "id": "meet",
+   "name": "Meeting room (10 seats)",
+   "seats": 10,
+   "x": 0.71723,
+   "y": 0.48938
+  },
+  {
+   "id": "pantry",
+   "name": "Cafe and pantry",
+   "seats": 12,
+   "x": 0.43007,
+   "y": 0.73802
+  }
+ ]
+}

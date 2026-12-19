@@ -1,0 +1,67 @@
+{
+ "image": [
+  2400,
+  1350
+ ],
+ "camera": "plan",
+ "pins": [
+  {
+   "id": "core",
+   "name": "Lifts, stairs and toilets",
+   "x": 0.47159,
+   "y": 0.42708
+  },
+  {
+   "id": "reception",
+   "name": "Reception and lounge",
+   "sqft": 1430,
+   "x": 0.55053,
+   "y": 0.62367
+  },
+  {
+   "id": "cabins",
+   "name": "Private cabins",
+   "sqft": 1490,
+   "seats": 12,
+   "x": 0.13211,
+   "y": 0.53931
+  },
+  {
+   "id": "meet",
+   "name": "Meeting rooms",
+   "sqft": 490,
+   "seats": 12,
+   "x": 0.51898,
+   "y": 0.26121
+  },
+  {
+   "id": "desks",
+   "name": "Open desks",
+   "seats": 30,
+   "x": 0.25656,
+   "y": 0.70622
+  },
+  {
+   "id": "desks2",
+   "name": "Open desks",
+   "seats": 40,
+   "x": 0.70519,
+   "y": 0.38819
+  },
+  {
+   "id": "booths",
+   "name": "Phone booths",
+   "seats": 2,
+   "x": 0.92486,
+   "y": 0.49445
+  },
+  {
+   "id": "pantry",
+   "name": "Cafe and pantry",
+   "sqft": 1880,
+   "seats": 13,
+   "x": 0.36,
+   "y": 0.925
+  }
+ ]
+}
