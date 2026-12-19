@@ -170,7 +170,7 @@ export function analytics(days = 30) {
   const configs = [["Living room", 0.46], ["Main bedroom", 0.31], ["Dining", 0.23]].map(([c, s]) => ({ config: c, share: s }));
   const towers = [{ tower: "A", visits: Math.round(1460 * k) }, { tower: "B", visits: Math.round(1020 * k) }];
   const funnel = [["Project visit", 2480], ["Tower selection", 1740], ["Floor exploration", 1210], ["Unit view", 820], ["Pricing request", 304], ["Enquiry", 186], ["Site visit request", 42]].map(([s, n]) => ({ step: s, n: Math.round(n * k) }));
-  const daily = Array.from({ length: days }, (_, i) => ({ day: new Date(Date.now() - (days - 1 - i) * DAY).toISOString().slice(0, 10), visitors: Math.round(60 + 40 * hash("dv" + i) + (i % 7 > 4 ? 30 : 0)), enquiries: Math.round(3 + 6 * hash("de" + i)) }));
+  const daily = Array.from({ length: days }, (_, i) => ({ day: new Date(Date.now() - (days - 1 - i) * DAY).toISOString().slice(0, 10), visitors: Math.round(62 + 16 * Math.sin(i / 2.7) + 9 * Math.sin(i * 1.9 + 1) + 6 * Math.cos(i * 4.3) + i * 0.9 + (i % 7 > 4 ? 18 : 0)), enquiries: Math.max(1, Math.round(5 + 2.5 * Math.sin(i / 2.1 + 2) + 1.5 * Math.cos(i * 3.1))) }));
   const campaigns = [["Meta Ads", 820, 58], ["Google Ads", 640, 52], ["Instagram", 360, 21], ["Organic", 280, 19], ["WhatsApp", 210, 24], ["Direct", 120, 8], ["Referral", 50, 4]].map(([s, v, e]) => ({ source: s, visitors: Math.round(v * k), enquiries: Math.round(e * k) }));
   return { kpi, floors, configs, towers, funnel, daily, campaigns };
 }

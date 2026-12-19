@@ -1,0 +1,64 @@
+{
+ "image": [
+  2400,
+  1350
+ ],
+ "camera": "plan",
+ "pins": [
+  {
+   "id": "main",
+   "name": "Main bedroom with balcony",
+   "sqft": 440,
+   "x": 0.43483,
+   "y": 0.54042
+  },
+  {
+   "id": "ensuite",
+   "name": "Main ensuite",
+   "sqft": 110,
+   "x": 0.33719,
+   "y": 0.3746
+  },
+  {
+   "id": "lounge",
+   "name": "Family lounge",
+   "sqft": 170,
+   "x": 0.43534,
+   "y": 0.30307
+  },
+  {
+   "id": "bed2",
+   "name": "Bedroom 2",
+   "sqft": 220,
+   "x": 0.56525,
+   "y": 0.26102
+  },
+  {
+   "id": "bed3",
+   "name": "Bedroom 3",
+   "sqft": 260,
+   "x": 0.34315,
+   "y": 0.18591
+  },
+  {
+   "id": "bath",
+   "name": "Shared bathroom",
+   "sqft": 110,
+   "x": 0.45435,
+   "y": 0.11825
+  },
+  {
+   "id": "study",
+   "name": "Study",
+   "sqft": 150,
+   "x": 0.53004,
+   "y": 0.07219
+  },
+  {
+   "id": "void",
+   "name": "Open to the living room below",
+   "x": 0.60589,
+   "y": 0.50388
+  }
+ ]
+}

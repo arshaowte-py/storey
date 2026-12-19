@@ -25,4 +25,4 @@ Turn on email notifications for both under Site configuration > Forms.
 - `css/site.css`, `js/site.js`: styles and behaviour
 - `js/data.js`: sample availability and buyer activity for the demo (kept in the browser)
 - `js/pano.js`: the 360° room viewer (three.js bundle)
-- `renders/`: Blender renders and their overlay data (floors, villas, plots, pins)
+- `renders/`: Blender renders as WebP, plus their overlay data. Convert new JPEG renders to WebP (quality 78) before adding them.

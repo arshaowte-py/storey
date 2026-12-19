@@ -2,7 +2,7 @@
 
 // Fill these in before going live; the WhatsApp / email line under "Talk to us" stays hidden while they are empty.
 const CONFIG = { whatsapp: "", email: "" };
-import { floorStatus, floorUnits, UNIT_POLYS, STATUS_LABEL, track, createLead } from "./data.js";
+import { floorStatus, floorUnits, UNIT_POLYS, STATUS_LABEL, track, createLead, liveEvents, EVENT_LABEL, engagement, leadById, analytics } from "./data.js";
 const PROJ = { "concept-01": "twin-towers", "concept-02": "villa-enclave", "concept-03": "park-plots", "concept-04": "workspace", "concept-05": "township" };
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -14,11 +14,13 @@ const c01status = (t, floor) => floorStatus(t, floor);
 const sample = (seed) => ["available", "available", "booked", "available", "sold", "available", "booked"][seed % 7];
 
 /* ======================= Concepts ======================= */
-const R = (c, f) => `renders/${c}/${f}`;
+// Renders ship as WebP (about a quarter of the JPEG size); .json and other files keep their names.
+const W = (p) => p.replace(/\.jpg$/, ".webp");
+const R = (c, f) => W(`renders/${c}/${f}`);
 // Hero shots can have a photoreal version in renders/<concept>/photo/ (made by pipeline/polish.py); use it when present.
-const POLISHED = new Set(["cut_day.jpg", "cut_night.jpg", "hero_day.jpg", "hero_night.jpg", "interior.jpg", "interior_home.jpg", "aerial.jpg", "plan.jpg", "street.jpg", "park.jpg", "highstreet.jpg"]);
+const POLISHED = new Set(["cut_day.jpg", "cut_night.jpg", "hero_day.jpg", "hero_night.jpg", "interior.jpg", "interior_home.jpg", "aerial.jpg", "plan.jpg", "plan_first.jpg", "street.jpg", "park.jpg", "highstreet.jpg"]);
 // View images are a bare filename inside the concept folder, or a full path starting with "renders/".
-const P = (c, f) => (f.startsWith("renders/") ? f : R(c, f));
+const P = (c, f) => (f.startsWith("renders/") ? W(f) : R(c, f));
 function setPic(img, c, f, fallback, raw) {
   const last = () => { img.onerror = null; if (fallback) img.src = P(c, fallback); };
   if (raw || !POLISHED.has(f)) { img.onerror = fallback ? last : null; img.src = P(c, f); return; }
@@ -52,7 +54,7 @@ const CONCEPTS = [
     views: [
       { label: "Pick a villa", day: "aerial.jpg", overlay: "c02villas", raw: true, hint: "Tap any plot to see the villa." },
       { label: "The street", day: "hero_day.jpg", night: "hero_night.jpg" },
-      { label: "Floor plan", day: "plan.jpg", spots: "plan", hint: "Ground floor, roof off. Three more bedrooms upstairs." },
+      { label: "Floor plan", day: "plan.jpg", spots: "plan", floors: [{ name: "Ground floor", day: "plan.jpg", json: "plan.json", hint: "Ground floor, roof off." }, { name: "First floor", day: "plan_first.jpg", json: "plan_first.json", hint: "First floor, roof off." }] },
       { label: "Inside a villa", day: "interior.jpg", pano: { name: "Villa living room", file: "renders/concept-02/pano_living.jpg" } },
     ],
   },
@@ -76,7 +78,7 @@ const CONCEPTS = [
     card: { day: "hero_day.jpg", night: "hero_night.jpg" },
     views: [
       { label: "Pick a floor", day: "hero_day.jpg", night: "hero_night.jpg", overlay: "c04floors", raw: true, hint: "Tap a floor to see its size and leasing status." },
-      { label: "Floor plate", day: "plan.jpg", spots: "plan", hint: "Floor 6, roof off. Sample layout." },
+      { label: "Floor plate", day: "plan.jpg", spots: "plan", floorDefault: 5, floors: Array.from({ length: 10 }, (_, i) => ({ name: `Floor ${i + 1}`, day: "plan.jpg", json: "plan.json", hint: `Floor ${i + 1}, roof off. Sample layout, the same on every floor.` })) },
       { label: "Inside", day: "interior.jpg", pano: { name: "Open workspace", file: "renders/concept-04/pano_workspace.jpg" } },
     ],
   },
@@ -154,7 +156,73 @@ const NONE = "Not chosen";
 const pickState = { project: "Twin towers", home: "Tower A · Floor 18", room: "Living room" };
 function setSample(p) {
   Object.assign(pickState, p);
-  $$("[data-q]").forEach((d) => (d.textContent = pickState[d.dataset.q]));
+  renderProfile();
+}
+
+/* ======================= What your team sees: a buyer profile from this visit ======================= */
+const PNAME = { "twin-towers": "Twin towers", "villa-enclave": "The villa enclave", "park-plots": "Plots around a park", workspace: "The workspace", township: "The township" };
+const ROOMNAME = { living: "Living room", master: "Main bedroom", dining: "Dining", open: "Open workspace" };
+let profMode = "you";
+const ago = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "Just now" : m < 60 ? `${m} min ago` : new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); };
+function evText(e) {
+  const where = [e.tower && `Tower ${e.tower}`, e.floor && `Floor ${e.floor}`, e.unit && e.type !== "floor_explored" && `Home ${e.unit}`, e.room && (ROOMNAME[e.room] || e.room)].filter(Boolean).join(" · ");
+  const what = e.type === "project_viewed" ? `Opened ${PNAME[e.project] || "a project"}` : EVENT_LABEL[e.type] || e.type;
+  return [what, where];
+}
+function renderProfile() {
+  const prof = $(".prof"); if (!prof) return;
+  const mine = liveEvents();
+  const you = profMode === "you" && mine.length > 0;
+  let name, sub, facts, events, lead;
+  if (you) {
+    const rooms = [...new Set(mine.filter((e) => e.type === "room_360_opened").map((e) => ROOMNAME[e.room] || e.room))];
+    const floors = [...new Set(mine.filter((e) => e.floor).map((e) => `${e.tower ? e.tower + "-" : ""}${e.floor}`))];
+    const asked = mine.filter((e) => /callback|site_visit|pricing|enquiry/.test(e.type)).pop();
+    lead = { events: mine, visits: new Set(mine.map((e) => e.session)).size };
+    name = "You, on this visit"; sub = asked ? EVENT_LABEL[asked.type] : "Exploring, has not enquired yet";
+    facts = [["Looked at", sampleText() || "Not chosen"], ["Floors explored", floors.slice(-4).join(", ") || "None yet"], ["Rooms in 360°", rooms.join(", ") || "None yet"],
+             ["Came from", mine[0].source || "Direct"], ["Device", mine[0].device || "Desktop"]];
+    events = mine.slice(-6).reverse();
+  } else {
+    lead = leadById("L1001");
+    name = lead.name; sub = "Sample buyer · not a real person";
+    facts = [["Looked at", "Twin towers · Tower A · Floor 12 · Home A-1201"], ["Home", "4 BHK · about 3,490 sq ft"], ["Rooms in 360°", "Living room, main bedroom"], ["Came from", lead.source], ["Visits", `${lead.visits} in 5 days`]];
+    events = [...lead.events].reverse().slice(0, 6);
+  }
+  const eng = engagement(lead);
+  $(".prof-av", prof).textContent = you ? "You" : name.split(" ").map((w) => w[0]).join("");
+  $(".prof-name", prof).textContent = name; $(".prof-sub", prof).textContent = sub;
+  $(".prof-tag", prof).textContent = `${eng.level} interest`; $(".prof-tag", prof).dataset.level = eng.level;
+  $(".prof-facts", prof).innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  $(".prof-tl", prof).innerHTML = events.map((e) => { const [w, d] = evText(e); return `<li><time>${ago(e.ts)}</time><b>${w}</b>${d ? `<span>${d}</span>` : ""}</li>`; }).join("");
+  const asked = events.some((e) => /callback|site_visit|pricing|enquiry/.test(e.type));
+  $(".prof-next b", prof).textContent = asked ? "Call back today and offer a site visit" : events.some((e) => e.type === "room_360_opened") ? "Send the floor plan on WhatsApp" : "Invite them to explore a floor";
+  $(".prof-note", prof).textContent = you ? "Built from what you did on this page. It stays in your browser." : "Sample data · Original Storey concept";
+  $$(".team-mode [data-pm]").forEach((b) => b.setAttribute("aria-checked", String((b.dataset.pm === "you") === (profMode === "you"))));
+  if (profMode === "you" && !mine.length) $(".prof-note", prof).textContent = "Explore a floor above and your own visit appears here. Showing a sample buyer until then.";
+}
+$$(".team-mode [data-pm]").forEach((b) => b.addEventListener("click", () => { profMode = b.dataset.pm; renderProfile(); }));
+// Sample sales view: illustrative numbers from data.js; this visitor's floor views are added on top
+function renderDash() {
+  const dash = $(".dash"); if (!dash) return;
+  const a = analytics(30), n = (x) => x.toLocaleString("en-IN");
+  const mine = liveEvents().filter((e) => e.type === "floor_explored" && e.tower);
+  mine.forEach((e) => { const f = a.floors[e.floor - 1]; if (f) f[e.tower] += 1; });
+  $$("[data-k]", dash).forEach((el) => { const k = el.dataset.k; el.textContent = k === "returning" ? a.kpi[k] + "%" : k === "conversion" ? `${a.kpi[k]}% of visitors` : n(a.kpi[k]); });
+  const top = [...a.floors].flatMap((f) => [["A", f.floor, f.A], ["B", f.floor, f.B]]).sort((x, y) => y[2] - x[2]);
+  $(".dash-top-floor", dash).textContent = `Tower ${top[0][0]} · Floor ${top[0][1]}`;
+  const max = top[0][2];
+  $(".dash-bars", dash).innerHTML = top.slice(0, 5).map(([t, f, v]) => `<div title="${n(v)} views"><span>${t} · Floor ${f}</span><i class="${t === "B" ? "b" : ""}" style="width:${Math.round((v / max) * 100)}%"></i></div>`).join("");
+  const d = a.daily.map((x) => x.visitors), hi = Math.max(...d) * 1.1, W = 400, H = 120;
+  const pts = d.map((v, i) => [(i / (d.length - 1)) * W, H - (v / hi) * H]);
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  $(".dash-svg", dash).innerHTML = `<defs><linearGradient id="dg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9b46a" stop-opacity=".35"/><stop offset="1" stop-color="#d9b46a" stop-opacity="0"/></linearGradient></defs>
+    <path d="${line} L${W},${H} L0,${H} Z" fill="url(#dg)"/><path d="${line}" fill="none" stroke="#d9b46a" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    ${pts.map((p, i) => `<rect x="${p[0] - W / d.length / 2}" y="0" width="${W / d.length}" height="${H}" fill="transparent"><title>${new Date(a.daily[i].day).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}: ${d[i]} visitors</title></rect>`).join("")}`;
+}
+if ($(".prof")) {
+  queueMicrotask(() => { renderProfile(); renderDash(); });
+  new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (renderProfile(), renderDash())), { threshold: 0.1 }).observe($(".dash"));
 }
 const sampleText = () => [pickState.project, pickState.home, pickState.room].filter((x) => x && x !== NONE).join(" · ");
 
@@ -247,8 +315,8 @@ function showConcept(i, focus) {
   if (focus) cxBtns[i].focus();
   cxView.setAttribute("aria-labelledby", `cx-${i}`);
   cxView.classList.remove("in"); void cxView.offsetWidth; cxView.classList.add("in");
-  setPic($(".p-day", cxView), c.id, c.card.day);
-  setPic($(".p-night", cxView), c.id, c.card.night);
+  cxPics = () => { setPic($(".p-day", cxView), c.id, c.card.day); setPic($(".p-night", cxView), c.id, c.card.night); };
+  if (cxNear) cxPics();
   $(".cx-media", cxView).setAttribute("aria-label", `Explore ${c.title}`);
   $(".p-tag", cxView).textContent = KIND[c.id];
   $(".p-title", cxView).textContent = c.title;
@@ -271,7 +339,9 @@ cxList.addEventListener("keydown", (e) => {
 });
 $(".cx-media").addEventListener("click", () => openExplorer(cxCur));
 $(".cx-jump").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) openExplorer(cxCur, Number(b.dataset.k)); });
+let cxNear = false, cxPics = () => {};
 queueMicrotask(() => showConcept(0)); // LEVELS is defined further down
+new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { cxNear = true; cxPics(); io.disconnect(); } }, { rootMargin: "700px 0px" }).observe($("#work"));
 CONCEPTS.forEach((c, i) => {
   const f = document.createElement("li");
   f.innerHTML = `<button type="button">${c.title}, ${c.place.split(",")[0]}</button>`;
@@ -285,109 +355,41 @@ $$(".built-for button").forEach((b) => b.addEventListener("click", () => {
   $("#work").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
 }));
 
-/* ======================= What you get: carousel ======================= */
-const car = $(".car"), carTrack = $(".car-track", car), slides = $$(".slide", car), dots = $$(".car-dots button", car);
-const SLIDE_MS = 7000;
-let cur = 0, playing = !reduce, inView = false, hold = false, t0 = performance.now(), elapsed = 0;
-const motions = {};
-
-function goTo(i, smooth = true) {
-  i = (i + slides.length) % slides.length;
-  carTrack.scrollTo({ left: slides[i].offsetLeft - carTrack.offsetLeft, behavior: smooth && !reduce ? "smooth" : "auto" });
-  activate(i);
-}
-function activate(i) {
-  if (i === cur && slides[i].classList.contains("on")) return;
-  slides[cur].classList.remove("on"); motions[slides[cur].dataset.motion]?.stop?.();
-  cur = i; elapsed = 0; t0 = performance.now();
-  // restart CSS animations on the new slide
-  void slides[i].offsetWidth;
-  slides[i].classList.add("on"); motions[slides[i].dataset.motion]?.start?.();
-  $(".car-count").textContent = `${i + 1} of ${slides.length} · ${$(".cd-l", dots[i]).textContent}`;
-  dots.forEach((d, k) => { d.toggleAttribute("aria-current", k === i); d.classList.toggle("done", k < i); d.style.removeProperty("--p"); });
-}
-// The slide whose middle is in view is the current one (covers swipes and trackpad scrolls)
-let scrollT;
-carTrack.addEventListener("scroll", () => {
-  clearTimeout(scrollT);
-  scrollT = setTimeout(() => {
-    const k = Math.round(carTrack.scrollLeft / (slides[1].offsetLeft - slides[0].offsetLeft));
-    if (k !== cur) activate(Math.max(0, Math.min(slides.length - 1, k)));
-  }, 90);
-}, { passive: true });
-dots.forEach((d, k) => d.addEventListener("click", () => goTo(k)));
-$(".car-prev").addEventListener("click", () => goTo(cur - 1));
-$(".car-next").addEventListener("click", () => goTo(cur + 1));
-const playBtn = $(".car-play");
-function setPlaying(on) {
-  playing = on; t0 = performance.now() - elapsed;
-  playBtn.textContent = on ? "Pause" : "Play";
-  playBtn.setAttribute("aria-label", on ? "Pause the slides" : "Play the slides");
-}
-playBtn.addEventListener("click", () => setPlaying(!playing));
-if (reduce || matchMedia("(max-width: 640px)").matches) setPlaying(false);
-// Hold while someone is pointing at or focused in the carousel
-car.addEventListener("pointerenter", () => (hold = true));
-car.addEventListener("pointerleave", () => { hold = false; t0 = performance.now() - elapsed; });
-car.addEventListener("focusin", () => (hold = true));
-car.addEventListener("focusout", () => { hold = false; t0 = performance.now() - elapsed; });
-new IntersectionObserver(([e]) => { inView = e.isIntersecting; t0 = performance.now() - elapsed; }, { threshold: 0.35 }).observe(car);
-(function tick(now) {
-  if (playing && inView && !hold && !document.hidden) {
-    elapsed = now - t0;
-    dots[cur].style.setProperty("--p", Math.min(1, elapsed / SLIDE_MS).toFixed(3));
-    if (elapsed >= SLIDE_MS) goTo(cur + 1);
-  } else t0 = now - elapsed;
-  requestAnimationFrame(tick);
-})(performance.now());
-
-// Slide 1: floors of Tower A and B light up in turn
-const sFloors = $(".s-floors");
-let fTimer, fItems = [];
-OVERLAYS.c01floors().then(({ items }) => {
-  fItems = items.filter((it) => ["A-18", "B-9", "A-12", "B-21", "A-6", "B-15"].includes(it.id));
-  // viewBox is in the image's own 16:9 units with "slice", so the floors stay on the towers however the frame crops it
-  sFloors.innerHTML = items.map((it) => `<polygon data-id="${it.id}" points="${it.poly.map(([x, y]) => `${(x * 1.7778).toFixed(4)},${y}`).join(" ")}"/>`).join("");
-  showF(0);
-}).catch(() => {});
-function showF(k) {
-  const it = fItems[k % fItems.length]; if (!it) return;
-  $$("polygon", sFloors).forEach((p) => p.classList.toggle("on", p.dataset.id === it.id));
-  $(".s-chip-k").textContent = it.kicker; $(".s-chip-t").textContent = it.label;
-  const st = $(".s-chip-s"); st.textContent = cap(it.status); st.className = "s-chip-s " + it.status;
-}
-motions.floors = { start() { let k = 0; showF(0); if (!reduce) fTimer = setInterval(() => showF(++k), 1600); }, stop() { clearInterval(fTimer); } };
-
-// Availability: both towers floor by floor, from the same sample list as the hero and showroom
-$$(".av-t").forEach((t) => {
-  $("ol", t).innerHTML = Array.from({ length: 23 }, (_, k) => { const f = 23 - k, st = c01status(t.dataset.t, f); return `<li class="${st}" title="Floor ${f}, ${st}"></li>`; }).join("");
-});
-(() => {
-  const n = { available: 0, booked: 0, sold: 0 };
-  $$(".av-t li").forEach((li) => n[li.className]++);
-  $(".av-sum").innerHTML = `<span class="available">${n.available} floors with homes</span><span class="booked">${n.booked} reserved</span><span class="sold">${n.sold} sold out</span>`;
-})();
-let iTimer;
-motions.inventory = {
-  start() {
-    if (reduce) return;
-    let k = 0; const rows = $$(".av-t li");
-    iTimer = setInterval(() => { rows.forEach((r) => r.classList.remove("scan")); const f = k++ % 23; $$(".av-t").forEach((t) => $$("li", t)[f].classList.add("scan")); }, 120);
-  },
-  stop() { clearInterval(iTimer); $$(".av-t li").forEach((r) => r.classList.remove("scan")); },
-};
-
-
-slides[0].classList.add("on");
-
 // Images marked data-photo use the photoreal version when it exists
 $$("img[data-photo]").forEach((img) => {
   const [c, f] = img.dataset.photo.split("/");
-  setPic(img, c, f);
+  if (img.classList.contains("hero-day")) {
+    const later = () => setTimeout(() => !img.src && setPic(img, c, f), 1200);
+    document.readyState === "complete" ? later() : addEventListener("load", later, { once: true });
+    $$("[data-ht]").forEach((b) => b.addEventListener("click", () => !img.src && setPic(img, c, f)));
+  } else setPic(img, c, f);
 });
 
 $$("[data-open-concept]").forEach((b) => b.addEventListener("click", () => openExplorer(Number(b.dataset.openConcept), Number(b.dataset.view || 0))));
 $$("[data-demo]").forEach((b) => b.addEventListener("click", () => openExplorer(0, 0, { night: hNight })));
+
+/* ======================= What your buyer does: a looping phone screen ======================= */
+const phone = $(".phone");
+if (phone) {
+  const steps = $$(".bsteps button"), scenes = $$(".sc", phone), SCENE_MS = 3600;
+  let sc = 0, timer = null, visible = false;
+  OVERLAYS.c01floors().then(({ items }) => {
+    const it = items.find((x) => x.id === "A-12");
+    if (it) $(".ph-band", phone).setAttribute("points", it.poly.map(([x, y]) => `${x},${y}`).join(" "));
+  }).catch(() => {});
+  const show = (i) => {
+    sc = (i + scenes.length) % scenes.length;
+    phone.dataset.scene = sc;
+    scenes.forEach((el, k) => { el.classList.remove("on"); if (k === sc) { void el.offsetWidth; el.classList.add("on"); } });
+    steps.forEach((b, k) => b.setAttribute("aria-current", String(k === sc)));
+    const bar = $(".ph-bar i", phone); bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = "";
+  };
+  const play = () => { clearInterval(timer); if (!reduce && visible) timer = setInterval(() => show(sc + 1), SCENE_MS); };
+  steps.forEach((b) => b.addEventListener("click", () => { show(Number(b.dataset.s)); play(); }));
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible && !timer) show(sc); visible ? play() : (clearInterval(timer), (timer = null)); }, { threshold: 0.35 }).observe(phone);
+  phone.style.setProperty("--scene-ms", `${SCENE_MS}ms`);
+  show(0);
+}
 
 /* ======================= Mobile menu ======================= */
 const menuBtn = $(".menu-btn"), nav = $("#nav");
@@ -424,13 +426,15 @@ const ROOMS = {
   "concept-04": [{ id: "open", thumb: "renders/concept-04/thumb_open.jpg", name: "Open workspace", line: "Sample office layout · Floor 6", file: "renders/concept-04/pano_workspace.jpg" }],
   "concept-05": [{ id: "living", thumb: "renders/concept-01/thumb_living.jpg", name: "Living room", line: "Phase 1 apartment", file: "renders/concept-01/pano_living.jpg", night: "renders/concept-01/pano_living_night.jpg" }],
 };
-const panoSrc = (f) => (PANO_CHECKED.has(f) ? f.replace(/\/([^/]+)$/, "/photo/$1") : f);
+const panoSrc = (f) => W(PANO_CHECKED.has(f) ? f.replace(/\/([^/]+)$/, "/photo/$1") : f);
 const pad = (n) => String(n).padStart(2, "0");
 
 const sr = $(".sr"), stage = $(".sr-stage"), art = $(".sr-art");
 const sA = $(".sr-a"), sB = $(".sr-b"), sSvg = $(".sr-svg"), sSpots = $(".sr-spots");
 const sCard = $(".sr-card"), sHint = $(".sr-hint"), sLevels = $(".sr-levels"), sRooms = $(".sr-rooms");
 const sTime = $(".sr-time"), sRange = $("input", sTime), sClock = $(".sr-clock");
+// On phones the slider becomes one sun / moon button
+$$("svg", sTime).forEach((svg) => svg.addEventListener("click", () => { if (innerWidth <= 640) setTod(tod > 50 ? 0 : 100); }));
 const sProjects = $(".sr-projects"), sRoom = $(".sr-room");
 let concept = null, ci = 0, viewIdx = 0, overlayData = null, selected = null, picked = null, pendingSel = null, tod = 100;
 
@@ -443,7 +447,7 @@ function layoutArt() {
 addEventListener("resize", () => sr.open && layoutArt());
 
 function setTod(v) {
-  tod = v; sRange.value = v;
+  tod = v; sRange.value = v; sr.classList.toggle("dusk", v > 50);
   sB.style.opacity = sB.getAttribute("src") ? v / 100 : 0;
   const m = Math.round(16.5 * 60 + (v / 100) * 165); // 4:30 PM to 7:15 PM
   const hh = Math.floor(m / 60), mm = m % 60;
@@ -452,7 +456,7 @@ function setTod(v) {
 sRange.addEventListener("input", () => setTod(Number(sRange.value)));
 
 function openExplorer(i, k = 0, opts = {}) {
-  if (!sr.open) sr.showModal();
+  if (!sr.open) { sr.showModal(); if (history.state?.sr !== 1) history.pushState({ sr: 1 }, ""); }
   loadProject(i, k, opts);
 }
 function loadProject(i, k = 0, opts = {}) {
@@ -481,21 +485,29 @@ async function showView(k, ev, instant) {
   }
   viewIdx = k;
   const v = concept.views[k];
+  const fv = v.floors ? v.floors[floorPick[concept.id] ?? v.floorDefault ?? 0] : null;
   $$("button", sLevels).forEach((b, j) => b.setAttribute("aria-current", String(j === k)));
   sCard.hidden = true; sCard.classList.remove("pinned"); selected = null; overlayData = null; unitSel = null; sSvg.classList.remove("show-status");
   sSvg.innerHTML = ""; sSpots.innerHTML = "";
-  const loaded = new Promise((res) => { sA.onload = res; sA.addEventListener("error", res, { once: true }); setTimeout(res, 1500); });
-  setPic(sA, concept.id, v.day, v.fallback, v.raw);
+  const loaded = new Promise((res) => { sA.onload = res; sA.addEventListener("error", res, { once: true }); setTimeout(res, 8000); });
+  const slow = setTimeout(() => sr.classList.add("loading"), 200);
+  loaded.then(() => { clearTimeout(slow); sr.classList.remove("loading"); });
+  setPic(sA, concept.id, fv?.day || v.day, v.fallback, v.raw);
   sA.alt = `${concept.title}: ${LEVELS[concept.id][k]}`;
   if (v.night) { setPic(sB, concept.id, v.night, undefined, v.raw); sTime.hidden = false; } else { sB.removeAttribute("src"); sTime.hidden = true; }
   setTod(tod);
   await loaded;
   layoutArt();
+  if (innerWidth <= 640 && !sessionStorage.getItem("storey.cue") && art.offsetWidth > stage.clientWidth * 1.3) {
+    try { sessionStorage.setItem("storey.cue", "1"); } catch {}
+    const cue = document.createElement("span"); cue.className = "sr-cue"; cue.textContent = "Swipe to look across"; sr.append(cue); setTimeout(() => cue.remove(), 3400);
+  }
   sr.classList.remove("out");
   if (!reduce) { sr.classList.add("in"); void art.offsetWidth; sr.classList.remove("in"); }
 
   const pickLevel = !!v.overlay;
-  sHint.textContent = pickLevel ? PICK_HINT[concept.id] : concept.id === "concept-01" && k === 1 ? "Tap the home to see its size and availability." : "";
+  sHint.textContent = pickLevel ? PICK_HINT[concept.id] : concept.id === "concept-01" && k === 1 ? "Tap the home to see its size and availability." : fv ? fv.hint : "";
+  renderFloorPicker(k, v);
   $(".sr-k").textContent = pickLevel ? `${concept.num}, ${concept.type}` : picked ? `${concept.title}, ${LEVELS[concept.id][k]}` : `${concept.num}, ${LEVELS[concept.id][k]}`;
   $(".sr-title").textContent = pickLevel || !picked ? concept.title : `Explore ${picked.label}`;
   renderRooms(pickLevel);
@@ -517,11 +529,31 @@ async function showView(k, ev, instant) {
     d.rooms.forEach((r, n) => addPin(r.x, r.y, n + 1, `${r.name}, ${fmt(r.sqft)} sq ft`, ROOMS["concept-01"].find((x) => x.id === r.id)));
   } else if (v.spots === "plan") {
     // pins, seat counts and areas all come from the same Blender model as the image (plan.json)
-    const d = await json(R(concept.id, "plan.json")).catch(() => ({ pins: [] }));
+    const d = await json(R(concept.id, fv?.json || "plan.json")).catch(() => ({ pins: [] }));
     const link = { desks: ROOMS["concept-04"]?.[0], living: ROOMS["concept-02"]?.[0] };
     d.pins.forEach((z, n) => addPin(z.x, z.y, n + 1, z.name + (z.seats ? `, ${z.seats} seats` : z.sqft ? `, about ${fmt(z.sqft)} sq ft` : ""), link[z.id] || null));
   }
 }
+/* "Choose a floor": towers by tower and floor, the villa by storey, the workspace by floor */
+const floorPick = {};
+async function renderFloorPicker(k, v) {
+  const box = $(".sr-floor"), sel = $("select", box);
+  let html = "";
+  if (concept.id === "concept-01" && k === 1) {
+    const items = (await OVERLAYS[concept.views[0].overlay]().catch(() => ({ items: [] }))).items;
+    html = ["A", "B"].map((t) => `<optgroup label="Tower ${t}">${items.filter((it) => it.id.startsWith(t + "-")).sort((a, b) => parseInt(b.id.slice(2)) - parseInt(a.id.slice(2)))
+      .map((it) => `<option value="${it.id}"${it.id === picked?.id ? " selected" : ""}>Tower ${t} · ${it.label}${it.status ? " · " + cap(it.status) : ""}</option>`).join("")}</optgroup>`).join("");
+    sel.onchange = () => { picked = items.find((it) => it.id === sel.value); const [tw, fl] = sel.value.split("-"); track("floor_explored", { project: "twin-towers", tower: tw, floor: Number(fl) }); showView(1); };
+  } else if (v.floors) {
+    const cur = floorPick[concept.id] ?? v.floorDefault ?? 0;
+    html = v.floors.map((f, i) => `<option value="${i}"${i === cur ? " selected" : ""}>${f.name}</option>`).join("");
+    sel.onchange = () => { floorPick[concept.id] = Number(sel.value); showView(viewIdx); };
+  }
+  if (concept.views[viewIdx] !== v) return;
+  sel.innerHTML = html; box.hidden = !html;
+  if (html && concept.id === "concept-04") $(".sr-title").textContent = `Explore ${v.floors[floorPick[concept.id] ?? v.floorDefault].name}`;
+}
+
 /* One home per floor: its outline, its card, and requests that create a lead */
 const floorCtx = () => { const [tower, floor] = (picked?.id || "A-12").split("-"); return { project: "twin-towers", tower, floor: Number(floor) }; };
 let unitSel = null;
@@ -601,7 +633,7 @@ function addPin(x, y, n, label, room) {
 }
 function renderRooms(pickLevel) {
   const rooms = pickLevel ? [] : ROOMS[concept.id] || [];
-  sRooms.innerHTML = rooms.map((r, n) => `<button type="button" class="rm" role="listitem" data-n="${n}"><i style="background-image:url('${r.thumb}')"></i><span><b>${r.name}</b><small>${r.line}</small></span></button>`).join("");
+  sRooms.innerHTML = rooms.map((r, n) => `<button type="button" class="rm" role="listitem" data-n="${n}"><i style="background-image:url('${W(r.thumb)}')"></i><span><b>${r.name}</b><small>${r.line}</small></span></button>`).join("");
   $$(".rm", sRooms).forEach((b) => b.addEventListener("click", () => openRoom(rooms[Number(b.dataset.n)], Number(b.dataset.n) + 1)));
 }
 
@@ -714,7 +746,8 @@ sr.addEventListener("cancel", (e) => {
   if (!sRoom.hidden) { e.preventDefault(); closeRoom(); }
   else if (!sProjects.hidden) { e.preventDefault(); toggleProjects(false); }
 });
-sr.addEventListener("close", () => { closeRoom(); toggleProjects(false); });
+sr.addEventListener("close", () => { closeRoom(); toggleProjects(false); if (history.state?.sr === 1) history.back(); });
+addEventListener("popstate", () => { if (sr.open) sr.close(); });
 
 // The demo selection travels to the form as its own field, never into the visitor's notes
 function setSelection(text) {
