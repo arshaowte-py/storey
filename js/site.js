@@ -340,8 +340,23 @@ cxList.addEventListener("keydown", (e) => {
 $(".cx-media").addEventListener("click", () => openExplorer(cxCur));
 $(".cx-jump").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) openExplorer(cxCur, Number(b.dataset.k)); });
 let cxNear = false, cxPics = () => {};
+// Phones: one swipeable card per concept, all five in reach
+const cxCards = $(".cx-cards");
+function buildCards() {
+  if (!cxCards || cxCards.childElementCount) return;
+  cxCards.innerHTML = CONCEPTS.map((c, i) => `<article class="cc" role="listitem">
+    <button class="cc-media" type="button" data-i="${i}" aria-label="Explore ${c.title}"><img alt="" loading="lazy" decoding="async"><span class="p-tag">${KIND[c.id]}</span></button>
+    <div class="cc-body"><p class="cc-num">${c.num}</p><h3>${c.title}</h3><p class="cc-place">${c.place}</p><p class="cc-text">${c.text.split(". ")[0]}.</p>
+    <div class="cc-acts"><button class="btn btn-brass" type="button" data-i="${i}">Explore</button>${LEVELS[c.id].slice(1, 3).map((l, k) => `<button class="cx-chip" type="button" data-i="${i}" data-k="${k + 1}">${l}</button>`).join("")}</div></div></article>`).join("");
+  $$(".cc", cxCards).forEach((el, i) => setPic($("img", el), CONCEPTS[i].id, CONCEPTS[i].card.day));
+  $$("button[data-i]", cxCards).forEach((b) => b.addEventListener("click", () => openExplorer(Number(b.dataset.i), Number(b.dataset.k || 0))));
+  const dots = $(".cx-dots"); dots.innerHTML = CONCEPTS.map(() => "<i></i>").join("");
+  const mark = () => { const w = cxCards.firstElementChild.offsetWidth + 12; const k = Math.round(cxCards.scrollLeft / w); $$("i", dots).forEach((d, i) => d.classList.toggle("on", i === k)); };
+  cxCards.addEventListener("scroll", mark, { passive: true }); mark();
+}
 queueMicrotask(() => showConcept(0)); // LEVELS is defined further down
-new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { cxNear = true; cxPics(); io.disconnect(); } }, { rootMargin: "700px 0px" }).observe($("#work"));
+new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { cxNear = true; cxPics(); if (innerWidth <= 640) queueMicrotask(buildCards); io.disconnect(); } }, { rootMargin: "700px 0px" }).observe($("#work"));
+addEventListener("resize", () => { if (cxNear && innerWidth <= 640) buildCards(); });
 CONCEPTS.forEach((c, i) => {
   const f = document.createElement("li");
   f.innerHTML = `<button type="button">${c.title}, ${c.place.split(",")[0]}</button>`;
@@ -368,27 +383,40 @@ $$("img[data-photo]").forEach((img) => {
 $$("[data-open-concept]").forEach((b) => b.addEventListener("click", () => openExplorer(Number(b.dataset.openConcept), Number(b.dataset.view || 0))));
 $$("[data-demo]").forEach((b) => b.addEventListener("click", () => openExplorer(0, 0, { night: hNight })));
 
-/* ======================= What your buyer does: a looping phone screen ======================= */
+/* ======================= What your buyer does: a short film from the Concept 01 model, then the booking sheet ======================= */
 const phone = $(".phone");
 if (phone) {
-  const steps = $$(".bsteps button"), scenes = $$(".sc", phone), SCENE_MS = 3600;
-  let sc = 0, timer = null, visible = false;
-  OVERLAYS.c01floors().then(({ items }) => {
-    const it = items.find((x) => x.id === "A-12");
-    if (it) $(".ph-band", phone).setAttribute("points", it.poly.map(([x, y]) => `${x},${y}`).join(" "));
-  }).catch(() => {});
-  const show = (i) => {
-    sc = (i + scenes.length) % scenes.length;
-    phone.dataset.scene = sc;
-    scenes.forEach((el, k) => { el.classList.remove("on"); if (k === sc) { void el.offsetWidth; el.classList.add("on"); } });
-    steps.forEach((b, k) => b.setAttribute("aria-current", String(k === sc)));
-    const bar = $(".ph-bar i", phone); bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = "";
+  const film = $(".ph-film", phone), chip = $(".ph-chip", phone), bar = $(".ph-bar i", phone), steps = $$(".bsteps button");
+  // where each step starts in buyer.mp4 (seconds); step 4 is the booking sheet after the film ends
+  const STARTS = [0, 2.2, 4.6], SHEET_MS = 4200;
+  const CHIPS = ["Tower A · Floor 18 · Available", "4 BHK · about 3,490 sq ft", "Living room · step inside", "Saturday · 11 AM · Site visit booked"];
+  let step = -1, visible = false, sheetTimer = null;
+  const setStep = (k) => {
+    if (k === step) return; step = k;
+    phone.dataset.step = k;
+    steps.forEach((b, i) => b.setAttribute("aria-current", String(i === k)));
+    chip.classList.remove("in"); void chip.offsetWidth; chip.textContent = CHIPS[k]; chip.classList.add("in");
   };
-  const play = () => { clearInterval(timer); if (!reduce && visible) timer = setInterval(() => show(sc + 1), SCENE_MS); };
-  steps.forEach((b) => b.addEventListener("click", () => { show(Number(b.dataset.s)); play(); }));
-  new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible && !timer) show(sc); visible ? play() : (clearInterval(timer), (timer = null)); }, { threshold: 0.35 }).observe(phone);
-  phone.style.setProperty("--scene-ms", `${SCENE_MS}ms`);
-  show(0);
+  const tick = () => { if (!film.duration) return; bar.style.transform = `scaleX(${film.currentTime / film.duration})`; setStep(film.currentTime >= STARTS[2] ? 2 : film.currentTime >= STARTS[1] ? 1 : 0); };
+  const playFrom = (t) => {
+    clearTimeout(sheetTimer); phone.classList.remove("sheet");
+    if (!film.src) film.src = film.dataset.src;
+    film.currentTime = t; film.play().catch(() => {});
+  };
+  const showSheet = () => {
+    film.pause(); setStep(3); bar.style.transform = "scaleX(1)";
+    phone.classList.remove("sheet"); void phone.offsetWidth; phone.classList.add("sheet");
+    clearTimeout(sheetTimer); if (!reduce && visible) sheetTimer = setTimeout(() => playFrom(0), SHEET_MS);
+  };
+  film.addEventListener("timeupdate", tick);
+  film.addEventListener("ended", showSheet);
+  steps.forEach((b) => b.addEventListener("click", () => { const k = Number(b.dataset.s); k === 3 ? showSheet() : playFrom(STARTS[k]); }));
+  new IntersectionObserver((es) => {
+    visible = es[0].isIntersecting;
+    if (visible && !reduce && !phone.classList.contains("sheet")) playFrom(step > 0 && step < 3 ? film.currentTime : 0);
+    if (!visible) { film.pause(); clearTimeout(sheetTimer); }
+  }, { threshold: 0.35 }).observe(phone);
+  setStep(0);
 }
 
 /* ======================= Mobile menu ======================= */
