@@ -20,4 +20,4 @@ Website for Storey: interactive property experiences for real estate developers.
 - `netlify/functions/`: `track.mjs`, `lead.mjs`, `admin.mjs`; shared code in `netlify/lib/store.mjs`
 - `app/`: the sales dashboard
 - `privacy.html`: what the site records and how to ask for deletion
-- `renders/`: Blender renders as WebP, plus overlay data; `concept-01/fly/` holds the scroll fly-in frames (w = desktop 16:9, p = phone portrait), rendered with phone_film.py
+- `renders/`: Blender renders as WebP, plus overlay data; `concept-01/film/buyer.mp4` is the phone film

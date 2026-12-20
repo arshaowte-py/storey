@@ -5,9 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Storey | Interactive property experiences for real estate developers</title>
 <meta name="description" content="Explore a Pune concept in 3D. Choose a floor, look around in 360° and see what your sales team receives.">
-<meta property="og:title" content="3D websites for real estate developers | Storey">
-<meta property="og:description" content="Storey is a Pune studio building interactive 3D websites for real estate developers. Try a concept, choose a floor and explore a home in 360°.">
-<meta property="og:image" content="renders/concept-01/hero_night.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://storeyview.netlify.app/">
+<meta property="og:site_name" content="Storey">
+<meta property="og:title" content="Make your project interactive | Storey">
+<meta property="og:description" content="Give buyers an experience, not a brochure. They pick a floor, see the layout and step inside in 360°, before the site visit.">
+<meta property="og:image" content="https://storeyview.netlify.app/og-v3.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Make your project interactive: two towers with floor 18 highlighted, linked to a cutaway of the home on that floor.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://storeyview.netlify.app/og-v3.jpg">
 <meta name="theme-color" content="#1a1917">
 <link rel="preload" href="renders/concept-01/photo/hero_night.webp" as="image" fetchpriority="high">
 <link rel="preload" href="fonts/newsreader-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -65,23 +73,33 @@
   </section>
 
   <!-- Fly-in: scrolling drives the camera from the city into a Twin towers home (frames rendered in Blender) -->
-  <section id="buyer" class="fly" aria-labelledby="fly-h">
-    <div class="fly-pin">
-      <canvas class="fly-canvas" role="img" aria-label="The camera moves in on Tower A at dusk, floor 18 lights up, the roof lifts to show the floor plan, and the view moves into the living room."></canvas>
-      <div class="fly-shade" aria-hidden="true"></div>
-      <div class="fly-cap" data-from="0" data-to="0.16">
+  <section id="buyer" class="buyer" aria-labelledby="buyer-h">
+    <div class="wrap buyer-grid">
+      <div class="buyer-copy">
         <p class="sec-k">Showcase better</p>
-        <h2 id="fly-h">What your buyer does.</h2>
-        <p class="fly-hint">Scroll to fly in</p>
+        <h2 id="buyer-h">What your buyer does.</h2>
+        <ol class="bsteps">
+          <li><button type="button" data-s="0"><b>Pick a floor</b><span>Size and availability on tap</span></button></li>
+          <li><button type="button" data-s="1"><b>See the layout</b><span>The roof lifts, room by room</span></button></li>
+          <li><button type="button" data-s="2"><b>Step inside</b><span>Rooms in 360°, on any phone</span></button></li>
+          <li><button type="button" data-s="3"><b>Book a site visit</b><span>Your team gets what they explored</span></button></li>
+        </ol>
       </div>
-      <div class="fly-cap" data-from="0.2" data-to="0.33"><p class="fly-n">01</p><h3>Pick a floor</h3><p>Floor 18 lights up with its size and availability.</p></div>
-      <div class="fly-cap" data-from="0.38" data-to="0.62"><p class="fly-n">02</p><h3>See the layout</h3><p>The roof lifts. Every room, from above.</p></div>
-      <div class="fly-cap" data-from="0.68" data-to="0.88"><p class="fly-n">03</p><h3>Step inside</h3><p>Rooms in 360°, on any phone.</p></div>
-      <div class="fly-cap fly-end" data-from="0.92" data-to="1.01">
-        <p class="fly-n">04</p><h3>Book a site visit</h3><p>Your sales team gets the request, with everything the buyer explored.</p>
-        <div class="fly-acts"><button class="btn btn-brass" type="button" data-try>Try it yourself</button><a class="btn btn-ghost" href="#talk" data-package="Not sure yet" data-note="I’d like a demo call.">Book a demo call</a></div>
+      <div class="phone" aria-hidden="true" data-step="0">
+        <div class="ph-screen">
+          <video class="ph-film" muted playsinline preload="none" poster="renders/concept-01/film/poster.webp" data-src="renders/concept-01/film/buyer.mp4"></video>
+          <span class="ph-chip">Tower A · Floor 18 · Available</span>
+          <div class="ph-sheet">
+            <b>Book a site visit</b><small>Tower A · Floor 18 · Home A-1801</small>
+            <div class="ph-days"><span>Fri</span><span class="on">Sat</span><span>Sun</span></div>
+            <div class="ph-days"><span>10 AM</span><span class="on">11 AM</span><span>4 PM</span></div>
+            <span class="ph-btn"><i>Book visit</i><i>Visit booked</i></span>
+            <span class="ph-done">Saturday, 11 AM. Your sales team has it, with what you explored.</span>
+          </div>
+          <div class="ph-top"><span>Twin towers</span><i></i></div>
+        </div>
+        <div class="ph-bar"><i></i></div>
       </div>
-      <ol class="fly-rail" aria-hidden="true"><li>Pick a floor</li><li>See the layout</li><li>Step inside</li><li>Book a visit</li></ol>
     </div>
   </section>
 
@@ -355,7 +373,7 @@
       <a href="#talk">Tell us about your project</a>
     </div>
   </div>
-  <div class="wrap"><p class="foot-note muted">All five concepts are original designs by Storey, not real developments. <a href="privacy.html">Privacy note</a></p></div>
+  <div class="wrap"><p class="foot-note muted">All five concepts are original designs by Storey, not real developments. <a href="privacy.html">Privacy note</a><br>Furniture models: GlamVelvetSofa, SheenChair, ChairDamaskPurplegold, IridescenceLamp © Wayfair LLC; SheenWoodLeatherSofa, DiffuseTransmissionPlant © Darmstadt Graphics Group. CC BY 4.0.</p></div>
 </footer>
 
 <!-- Showroom: full-screen explorer for every project -->

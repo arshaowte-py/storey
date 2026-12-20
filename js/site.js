@@ -383,38 +383,40 @@ $$("img[data-photo]").forEach((img) => {
 $$("[data-open-concept]").forEach((b) => b.addEventListener("click", () => openExplorer(Number(b.dataset.openConcept), Number(b.dataset.view || 0))));
 $$("[data-demo]").forEach((b) => b.addEventListener("click", () => openExplorer(0, 0, { night: hNight })));
 
-/* ======================= Fly-in: scroll scrubs a rendered camera move ======================= */
-const fly = $(".fly");
-if (fly) {
-  const cv = $(".fly-canvas", fly), cx = cv.getContext("2d"), caps = $$(".fly-cap", fly), rail = $$(".fly-rail li", fly);
-  const N = 144, portrait = () => innerWidth / innerHeight < 0.9;
-  let set = portrait() ? "p" : "w", imgs = [], cur = -1, ticking = false, started = false;
-  const src = (i) => `renders/concept-01/fly/${set}/${String(i + 1).padStart(3, "0")}.webp`;
-  const load = (i) => { if (imgs[i]) return; const im = new Image(); im.decoding = "async"; im.src = src(i); im.onload = () => { if (Math.abs(i - cur) < 3 || cur < 0) draw(true); }; imgs[i] = im; };
-  // first frame now; when the section is near, every 6th frame, then the rest
-  const startLoading = () => { if (started) return; started = true; for (let i = 0; i < N; i += 6) load(i); setTimeout(() => { for (let i = 0; i < N; i++) load(i); }, 700); };
-  load(0);
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientHeight * d); cur = -1; draw(); };
-  const nearest = (k) => { for (let d = 0; d < N; d++) for (const j of [k - d, k + d]) if (imgs[j]?.complete && imgs[j].naturalWidth) return imgs[j]; return null; };
-  const progress = () => { const r = fly.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
-  function draw(force) {
-    ticking = false;
-    const p = reduce ? 1 : progress(), k = Math.round(p * (N - 1));
-    if (k !== cur || force) {
-      const im = nearest(k);
-      if (im) { cur = k; const s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; cx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h); }
-    }
-    caps.forEach((c) => c.classList.toggle("on", p >= Number(c.dataset.from) && p < Number(c.dataset.to)));
-    const step = p < 0.2 ? -1 : p < 0.38 ? 0 : p < 0.68 ? 1 : p < 0.92 ? 2 : 3;
-    rail.forEach((li, i) => { li.classList.toggle("on", i === step); li.classList.toggle("done", i < step); });
-  }
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => draw()); } };
-  addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", () => { const s2 = portrait() ? "p" : "w"; if (s2 !== set) { set = s2; imgs = []; started = false; load(0); startLoading(); } size(); });
-  new IntersectionObserver((es) => es[0].isIntersecting && startLoading(), { rootMargin: "120% 0px" }).observe(fly);
-  if (reduce) { fly.classList.add("fly-static"); load(N - 1); }
-  $("[data-try]", fly).addEventListener("click", () => openExplorer(0, 1));
-  size();
+/* ======================= What your buyer does: a short film from the Concept 01 model, then the booking sheet ======================= */
+const phone = $(".phone");
+if (phone) {
+  const film = $(".ph-film", phone), chip = $(".ph-chip", phone), bar = $(".ph-bar i", phone), steps = $$(".bsteps button");
+  // where each step starts in buyer.mp4 (seconds); step 4 is the booking sheet after the film ends
+  const STARTS = [0, 2.2, 4.6], SHEET_MS = 4200;
+  const CHIPS = ["Tower A · Floor 18 · Available", "4 BHK · about 3,490 sq ft", "Living room · step inside", "Saturday · 11 AM · Site visit booked"];
+  let step = -1, visible = false, sheetTimer = null;
+  const setStep = (k) => {
+    if (k === step) return; step = k;
+    phone.dataset.step = k;
+    steps.forEach((b, i) => b.setAttribute("aria-current", String(i === k)));
+    chip.classList.remove("in"); void chip.offsetWidth; chip.textContent = CHIPS[k]; chip.classList.add("in");
+  };
+  const tick = () => { if (!film.duration) return; bar.style.transform = `scaleX(${film.currentTime / film.duration})`; setStep(film.currentTime >= STARTS[2] ? 2 : film.currentTime >= STARTS[1] ? 1 : 0); };
+  const playFrom = (t) => {
+    clearTimeout(sheetTimer); phone.classList.remove("sheet");
+    if (!film.src) film.src = film.dataset.src;
+    film.currentTime = t; film.play().catch(() => {});
+  };
+  const showSheet = () => {
+    film.pause(); setStep(3); bar.style.transform = "scaleX(1)";
+    phone.classList.remove("sheet"); void phone.offsetWidth; phone.classList.add("sheet");
+    clearTimeout(sheetTimer); if (!reduce && visible) sheetTimer = setTimeout(() => playFrom(0), SHEET_MS);
+  };
+  film.addEventListener("timeupdate", tick);
+  film.addEventListener("ended", showSheet);
+  steps.forEach((b) => b.addEventListener("click", () => { const k = Number(b.dataset.s); k === 3 ? showSheet() : playFrom(STARTS[k]); }));
+  new IntersectionObserver((es) => {
+    visible = es[0].isIntersecting;
+    if (visible && !reduce && !phone.classList.contains("sheet")) playFrom(step > 0 && step < 3 ? film.currentTime : 0);
+    if (!visible) { film.pause(); clearTimeout(sheetTimer); }
+  }, { threshold: 0.35 }).observe(phone);
+  setStep(0);
 }
 
 /* ======================= Mobile menu ======================= */
@@ -446,6 +448,13 @@ const ROOMS = {
     { id: "living", thumb: "renders/concept-01/thumb_living.jpg", name: "Living room", line: "820 sq ft", file: "renders/concept-01/pano_living.jpg", night: "renders/concept-01/pano_living_night.jpg" },
     { id: "master", thumb: "renders/concept-01/thumb_master.jpg", name: "Main bedroom", line: "300 sq ft", file: "renders/concept-01/pano_master.jpg" },
     { id: "dining", thumb: "renders/concept-01/thumb_dining.jpg", name: "Dining", line: "306 sq ft", file: "renders/concept-01/pano_dining.jpg" },
+    { id: "kitchen", thumb: "renders/concept-01/thumb_kitchen.jpg", name: "Kitchen", line: "221 sq ft", file: "renders/concept-01/pano_kitchen.jpg", yaw: 162 },
+    { id: "deck", thumb: "renders/concept-01/thumb_deck.jpg", name: "Deck", line: "286 sq ft", file: "renders/concept-01/pano_deck.jpg", yaw: 180 },
+    { id: "multi", thumb: "renders/concept-01/thumb_multi.jpg", name: "Multipurpose room", line: "250 sq ft", file: "renders/concept-01/pano_multi.jpg", yaw: 162 },
+    { id: "closet", thumb: "renders/concept-01/thumb_closet.jpg", name: "Walk-in closet", line: "89 sq ft", file: "renders/concept-01/pano_closet.jpg", yaw: 262 },
+    { id: "mbath", thumb: "renders/concept-01/thumb_mbath.jpg", name: "Main bathroom", line: "127 sq ft", file: "renders/concept-01/pano_mbath.jpg", yaw: 180 },
+    { id: "bed4", thumb: "renders/concept-01/thumb_bed4.jpg", name: "Bedroom 4", line: "235 sq ft", file: "renders/concept-01/pano_bed4.jpg", yaw: 108 },
+    { id: "lobby", thumb: "renders/concept-01/thumb_lobby.jpg", name: "Private lift lobby", line: "59 sq ft", file: "renders/concept-01/pano_lobby.jpg", yaw: 180 },
   ],
   "concept-02": [{ id: "living", thumb: "renders/concept-02/thumb_living.jpg", name: "Living room", line: "Double height, opens to the pool", file: "renders/concept-02/pano_living.jpg" }],
   "concept-03": [{ id: "living", thumb: "renders/concept-03/thumb_living.jpg", name: "Living room", line: "Show home interior", file: "renders/concept-03/pano_home.jpg" }],
@@ -754,7 +763,7 @@ function showRoom(n) {
   $(".rc-name").textContent = r.name; $(".rc-line").textContent = r.line;
   const nxt = roomList[(roomAt + 1) % roomList.length];
   const nb = $(".rc-next"); nb.hidden = roomList.length < 2; nb.textContent = `Next room · ${nxt.name}`;
-  viewer.reset(0);
+  viewer.reset(r.yaw || 0);
   viewer.load(panoSrc(r.night && tod > 50 ? r.night : r.file));
   viewer.autoTurn(reduce ? 0 : 4);
   viewer.start();
