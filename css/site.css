@@ -53,7 +53,8 @@ p { margin: 0; }
 /* Header */
 .bar { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; gap: 32px; padding: 18px var(--gut); transition: background-color .3s, padding .3s; background: linear-gradient(to bottom, rgba(26, 25, 23, .55), rgba(26, 25, 23, 0)); }
 .bar.solid { background: rgba(26, 25, 23, .94); padding-top: 12px; padding-bottom: 12px; backdrop-filter: blur(10px); }
-.wordmark { font: 400 28px/1 var(--serif); letter-spacing: -.01em; text-decoration: none; color: var(--plaster); }
+.wordmark { font: 600 26px/1 var(--sans); letter-spacing: -.045em; text-decoration: none; color: #fff; }
+.wordmark i { font-style: normal; color: #d9b46a; margin-left: .02em; }   /* the champagne full stop from the logo */
 .nav { display: flex; gap: 26px; margin-left: auto; }
 .menu-btn { display: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(235, 231, 223, .5); background: none; color: var(--plaster); font: 500 14px/1 var(--sans); cursor: pointer; }
 .nav a { text-decoration: none; font-size: 15px; color: rgba(235, 231, 223, .82); }
@@ -301,7 +302,8 @@ p { margin: 0; }
 .foot-grid a:hover, .foot-concepts button:hover { color: var(--plaster); }
 .foot-h { font: 500 13px/1 var(--sans); color: var(--stone); margin-bottom: 6px; }
 .foot-concepts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.wordmark-foot { font-size: 28px; margin-bottom: 8px; }
+.wordmark-foot { font-size: 30px; margin-bottom: 6px; }
+.tagline { margin: 0 0 12px; font-size: 13px; letter-spacing: .08em; color: var(--stone); }
 .foot-note { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; }
 
 /* Segmented control */
