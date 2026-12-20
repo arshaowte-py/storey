@@ -413,7 +413,10 @@ if (phone) {
   steps.forEach((b) => b.addEventListener("click", () => { const k = Number(b.dataset.s); k === 3 ? showSheet() : playFrom(STARTS[k]); }));
   new IntersectionObserver((es) => {
     visible = es[0].isIntersecting;
-    if (visible && !reduce && !phone.classList.contains("sheet")) playFrom(step > 0 && step < 3 ? film.currentTime : 0);
+    if (visible && !reduce) {
+      if (phone.classList.contains("sheet")) { clearTimeout(sheetTimer); sheetTimer = setTimeout(() => playFrom(0), SHEET_MS); }   // back on screen during the sheet: carry on looping
+      else playFrom(step > 0 && step < 3 ? film.currentTime : 0);
+    }
     if (!visible) { film.pause(); clearTimeout(sheetTimer); }
   }, { threshold: 0.35 }).observe(phone);
   setStep(0);
