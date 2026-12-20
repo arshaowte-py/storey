@@ -1,0 +1,9 @@
+{
+  "name": "storey-site",
+  "private": true,
+  "type": "module",
+  "description": "Storey website. Static pages plus three Netlify Functions that store buyer activity and enquiries in Netlify Blobs.",
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0"
+  }
+}

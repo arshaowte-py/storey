@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storey developer dashboard (demo)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<aside class="nav">
+  <a class="brand" href="../">Storey</a>
+  <p class="tenant">Storey demo developer</p>
+  <nav aria-label="Dashboard">
+    <a href="#overview" data-r="overview">Overview</a>
+    <a href="#leads" data-r="leads">Leads</a>
+    <a href="#inventory" data-r="inventory">Inventory</a>
+    <a href="#integrations" data-r="integrations">Integrations</a>
+    <span class="soon">Projects <i>Phase 2</i></span>
+    <span class="soon">Analytics <i>Phase 2</i></span>
+    <span class="soon">Settings <i>Phase 2</i></span>
+  </nav>
+  <a class="nav-show" href="../">Open the showroom</a>
+</aside>
+<main>
+  <header class="top">
+    <label>Project <select id="f-project"></select></label>
+    <label>Period <select id="f-days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></label>
+    <span class="demo-badge" title="Sample values for demonstrations. Live values come from this browser only until the backend is connected.">Demo data</span>
+    <button class="ghost" id="reset" type="button">Reset demo</button>
+    <form id="live-form" class="live-form"><input id="live-key" type="password" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key"><button class="ghost" type="submit">Show live data</button></form>
+    <button class="ghost" id="live-out" type="button" hidden>Sign out</button>
+    <p id="live-msg" class="live-msg" role="alert" hidden></p>
+  </header>
+  <div id="view"></div>
+</main>
+<div class="tip" role="tooltip" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
