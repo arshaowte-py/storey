@@ -2,7 +2,7 @@
 
 // Fill these in before going live; the WhatsApp / email line under "Talk to us" stays hidden while they are empty.
 const CONFIG = { whatsapp: "", email: "" };
-import { floorStatus, floorUnits, UNIT_POLYS, STATUS_LABEL, track, createLead, liveEvents, EVENT_LABEL, engagement, leadById, analytics } from "./data.js";
+import { floorStatus, floorUnits, UNIT_POLYS, STATUS_LABEL, track, createLead, liveEvents, EVENT_LABEL, engagement, leadById, analytics, submitLead } from "./data.js";
 const PROJ = { "concept-01": "twin-towers", "concept-02": "villa-enclave", "concept-03": "park-plots", "concept-04": "workspace", "concept-05": "township" };
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -643,17 +643,15 @@ $(".ask-form").addEventListener("submit", async (e) => {
   const err = !name ? "Enter your name." : d.length < 10 || d.length > 13 ? "Enter a phone number we can reach you on." : !f.aok.checked ? "Tick the box so we can contact you." : "";
   $(".ask-err", askEl).textContent = err; if (err) return;
   const kind = askEl.dataset.kind === "pricing_requested" ? "callback_requested" : askEl.dataset.kind;
-  // sent to the sales team through Netlify Forms ("callback"); on a local preview there is nothing to send to
-  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.protocol !== "file:") {
-    const btn = $("button[type=submit]", f); btn.disabled = true;
-    try {
-      const body = new URLSearchParams({ "form-name": "callback", name, phone, request: ASK_TITLE[askEl.dataset.kind], home: $(".ask-u", askEl).textContent, page: location.href });
-      const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() });
-      if (!res.ok) throw new Error(String(res.status));
-    } catch { $(".ask-err", askEl).textContent = "Your request didn’t go through. Try again."; btn.disabled = false; return; }
-    btn.disabled = false;
-  }
-  createLead({ name, phone, kind, ctx: { ...floorCtx(), unit: unitSel?.id }, home: $(".ask-u", askEl).textContent });
+  const home = $(".ask-u", askEl).textContent;
+  // stored by /api/lead with what this visitor explored; the team sees it in /app (and by email if set up)
+  const btn = $("button[type=submit]", f); btn.disabled = true;
+  try {
+    const res = await submitLead({ name, phone, kind, home });
+    if (!res.ok) throw new Error(String(res.status));
+  } catch { $(".ask-err", askEl).textContent = "Your request didn’t go through. Try again."; btn.disabled = false; return; }
+  btn.disabled = false;
+  createLead({ name, phone, kind, ctx: { ...floorCtx(), unit: unitSel?.id }, home, send: false });
   f.reset(); $(".ask-form", askEl).hidden = true; $(".ask-done", askEl).hidden = false;
 });
 
@@ -828,7 +826,7 @@ $(".qs-toggle")?.addEventListener("click", (e) => {
   e.currentTarget.textContent = open ? "Show fewer questions" : `Show all ${$$(".qs details").length} questions`;
 });
 
-/* ======================= Talk to us (Netlify Forms) ======================= */
+/* ======================= Talk to us (posts to /api/lead) ======================= */
 const form = $(".talk-form");
 const status = $(".form-status");
 const CHECKS = {
@@ -854,11 +852,12 @@ form.addEventListener("submit", async (e) => {
   btn.disabled = true;
   status.textContent = "Sending…";
   try {
-    const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(form)).toString() });
-    if (!res.ok) throw new Error(String(res.status));
     const el = form.elements, val = (n) => (el[n] ? el[n].value : "");
-    createLead({ name: val("name"), phone: val("phone"), email: val("email"), kind: "enquiry_submitted", ctx: {}, home: val("selection"),
-      extra: { company: val("company"), package: val("package"), type: val("property-type"), stage: val("stage"), location: val("location"), notes: val("message") } });
+    const lead = { name: val("name"), phone: val("phone"), email: val("email"), kind: "enquiry_submitted", home: val("selection"),
+      extra: { company: val("company"), package: val("package"), type: val("property-type"), stage: val("stage"), location: val("location"), notes: val("message") } };
+    const res = await submitLead({ ...lead, trap: val("company-website") });
+    if (!res.ok) throw new Error(String(res.status));
+    createLead({ ...lead, ctx: {}, send: false });
     form.reset(); setSelection("");
     status.textContent = "Thanks. We’ve received your details. We’ll contact you to discuss your project and quote.";
     status.classList.add("ok");

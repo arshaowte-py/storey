@@ -2,8 +2,9 @@
   "name": "storey-site",
   "private": true,
   "type": "module",
-  "description": "Storey website. Static pages plus three Netlify Functions that store buyer activity and enquiries in Netlify Blobs.",
+  "description": "Storey website. Static pages plus back-end functions: api/ for Vercel (Upstash Redis, the main site) and netlify/ for the Netlify backup.",
   "dependencies": {
+    "@upstash/redis": "^1.41.1",
     "@netlify/blobs": "^10.0.0"
   }
 }

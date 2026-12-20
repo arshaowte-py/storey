@@ -6,16 +6,16 @@
 <title>Storey | Interactive property experiences for real estate developers</title>
 <meta name="description" content="Explore a Pune concept in 3D. Choose a floor, look around in 360° and see what your sales team receives.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://storeyview.netlify.app/">
+<meta property="og:url" content="https://storeyspaces.vercel.app/">
 <meta property="og:site_name" content="Storey">
 <meta property="og:title" content="Make your project interactive | Storey">
 <meta property="og:description" content="Give buyers an experience, not a brochure. They pick a floor, see the layout and step inside in 360°, before the site visit.">
-<meta property="og:image" content="https://storeyview.netlify.app/og-v3.jpg">
+<meta property="og:image" content="https://storeyspaces.vercel.app/og-v3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Make your project interactive: two towers with floor 18 highlighted, linked to a cutaway of the home on that floor.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://storeyview.netlify.app/og-v3.jpg">
+<meta name="twitter:image" content="https://storeyspaces.vercel.app/og-v3.jpg">
 <meta name="theme-color" content="#1a1917">
 <link rel="preload" href="renders/concept-01/photo/hero_night.webp" as="image" fetchpriority="high">
 <link rel="preload" href="fonts/newsreader-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -259,9 +259,7 @@
         </ol>
         <p class="talk-direct" hidden>Prefer to talk now? <a class="wa-link" href="#">Message us on WhatsApp</a><span class="mail-sep">, or write to </span><a class="mail-link" href="#"></a></p>
       </div>
-      <!-- Netlify needs to see this form at deploy time; the showroom's request sheet posts to it -->
-      <form name="callback" data-netlify="true" hidden><input name="name"><input name="phone"><input name="request"><input name="home"><input name="page"></form>
-      <form class="talk-form" name="talk" method="POST" data-netlify="true" netlify-honeypot="company-website" novalidate>
+      <form class="talk-form" name="talk" method="POST" action="/api/lead" novalidate>
         <input type="hidden" name="form-name" value="talk">
         <input type="hidden" name="selection" value="">
         <fieldset class="want"><legend>I’m interested in</legend>

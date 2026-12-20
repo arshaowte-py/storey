@@ -79,7 +79,7 @@ function sourceFromUrl() {
   if (u.includes("google")) return "Google Ads"; if (u.includes("meta") || u.includes("facebook")) return "Meta Ads"; if (u.includes("insta")) return "Instagram";
   if (u.includes("whatsapp")) return "WhatsApp"; return document.referrer ? "Referral" : "Direct";
 }
-/* ---------- sending activity to the Storey server (Netlify Functions + Blobs) ----------
+/* ---------- sending activity to the Storey server (/api functions + Redis on Vercel) ----------
    An anonymous visitor ID in this browser; no name or phone until the buyer enquires and agrees. */
 const LIVE = typeof location !== "undefined" && /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 export function visitorId() {
@@ -155,7 +155,15 @@ export function updateLead(id, patch) {
   const e = LS("leadEdits", {}); e[id] = { ...(e[id] || {}), ...patch }; SAVE("leadEdits", e);
 }
 // A live lead from this browser: its timeline is this session's real events
-export function createLead({ name, phone, email = "", kind = "callback_requested", ctx = {}, extra = {}, home = "" }) {
+// Sends an enquiry to the site's own back end and resolves with the response, so forms can show a failure.
+export async function submitLead(p) {
+  if (!LIVE) return { ok: true };
+  flush();
+  return fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ vid: visitorId(), consent: true, page: location.pathname, ...p }) });
+}
+
+export function createLead({ name, phone, email = "", kind = "callback_requested", ctx = {}, extra = {}, home = "", send = true }) {
   const s = session(), ev = track(kind, ctx);
   const evs = liveEvents().filter((e) => e.session === s.id && e.type !== "inventory_updated");
   const u = ctx.unit ? unitById(ctx.unit) : null;
@@ -164,7 +172,7 @@ export function createLead({ name, phone, email = "", kind = "callback_requested
     tower: ctx.tower || u?.tower || "", floor: ctx.floor || u?.floor || "", unit: ctx.unit || "", config: u?.config || "", source: s.source,
     assignedTo: "Unassigned", status: "New", createdAt: ev.ts, visits, events: evs, notes: [], request: kind };
   const all = LS("leads", []); all.unshift(lead); SAVE("leads", all);
-  if (LIVE) {
+  if (LIVE && send) {
     flush();
     fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, keepalive: true,
       body: JSON.stringify({ vid: visitorId(), name, phone, email, kind, home, consent: true, page: location.pathname, extra }) }).catch(() => {});
