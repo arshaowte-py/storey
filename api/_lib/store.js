@@ -9,7 +9,7 @@ export const db = () => (client ||= Redis.fromEnv());   // reads KV_REST_API_URL
 export const ready = () => !!((process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL) && (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN));
 
 export const EVENT_TYPES = new Set(["project_viewed", "tower_selected", "floor_explored", "floorplan_opened", "unit_viewed", "configuration_selected",
-  "room_360_opened", "pricing_requested", "callback_requested", "site_visit_requested", "enquiry_submitted", "comparison_started"]);
+  "room_360_opened", "pricing_requested", "callback_requested", "site_visit_requested", "enquiry_submitted", "comparison_started", "home_saved", "whatsapp_opened"]);
 export const LEAD_KINDS = new Set(["callback_requested", "site_visit_requested", "pricing_requested", "enquiry_submitted"]);
 export const STATUSES = ["New", "Not contacted", "Contacted", "Follow-up required", "Qualified", "Site visit scheduled", "Negotiation", "Converted", "Lost"];
 

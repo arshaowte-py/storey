@@ -7,7 +7,7 @@ import { timingSafeEqual } from "node:crypto";
 export const store = () => getStore({ name: "storey", consistency: "strong" });
 
 export const EVENT_TYPES = new Set(["project_viewed", "tower_selected", "floor_explored", "floorplan_opened", "unit_viewed", "configuration_selected",
-  "room_360_opened", "pricing_requested", "callback_requested", "site_visit_requested", "enquiry_submitted", "comparison_started"]);
+  "room_360_opened", "pricing_requested", "callback_requested", "site_visit_requested", "enquiry_submitted", "comparison_started", "home_saved", "whatsapp_opened"]);
 export const LEAD_KINDS = new Set(["callback_requested", "site_visit_requested", "pricing_requested", "enquiry_submitted"]);
 export const STATUSES = ["New", "Not contacted", "Contacted", "Follow-up required", "Qualified", "Site visit scheduled", "Negotiation", "Converted", "Lost"];
 

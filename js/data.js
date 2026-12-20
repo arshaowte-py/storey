@@ -67,7 +67,7 @@ export const EVENT_LABEL = {
   project_viewed: "Opened the project", tower_selected: "Selected a tower", floor_explored: "Explored a floor", unit_viewed: "Viewed a unit",
   configuration_selected: "Selected a configuration", floorplan_opened: "Opened the floor plan", room_360_opened: "Looked around a room in 360°",
   pricing_requested: "Requested pricing", comparison_started: "Compared options", enquiry_submitted: "Submitted an enquiry",
-  callback_requested: "Requested a callback", site_visit_requested: "Requested a site visit", inventory_updated: "Inventory updated",
+  callback_requested: "Requested a callback", site_visit_requested: "Requested a site visit", home_saved: "Saved a home to the shortlist", whatsapp_opened: "Opened WhatsApp", inventory_updated: "Inventory updated",
 };
 function session() {
   let s = LS("session", null);
@@ -103,6 +103,13 @@ export function track(type, ctx = {}) {
   const ev = { id: "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type, ts: new Date().toISOString(), session: s.id, source: s.source, device: s.device, ...ctx };
   const all = LS("events", []); all.push(ev); SAVE("events", all.slice(-2000));
   if (type !== "inventory_updated") { queue.push(ev); if (!flushT) flushT = setTimeout(flush, 4000); }
+  // Vercel Analytics custom events for the moments that matter (no personal data)
+  const VA = { project_viewed: "Demo opened", room_360_opened: "360 room opened", floor_explored: "Floor explored", enquiry_submitted: "Enquiry sent",
+    site_visit_requested: "Site visit requested", callback_requested: "Callback requested", pricing_requested: "Price requested", home_saved: "Home saved", whatsapp_opened: "WhatsApp opened" };
+  // Inside a client's page, tell the host which moment happened (never names or numbers) so their own analytics and ad pixel can count it
+  if (typeof window !== "undefined" && window.parent !== window && type !== "inventory_updated")
+    try { window.parent.postMessage({ source: "storey", event: type, data: { project: ctx.project || "", tower: ctx.tower || "", floor: ctx.floor || "", room: ctx.room || "" } }, "*"); } catch {}
+  if (VA[type] && typeof window !== "undefined" && window.va) try { window.va("event", { name: VA[type], data: { project: ctx.project || "" } }); } catch {}
   return ev;
 }
 export const liveEvents = () => LS("events", []);
@@ -141,7 +148,7 @@ function sampleLeads() {
   }
   // the brief's example buyer, with her exact journey
   Object.assign(list[0], { tower: "A", floor: 12, unit: "A-1201", config: "4 BHK", source: "Meta Ads", assignedTo: "Priya Nair", visits: 3,
-    events: list[0].events.map((e) => ({ ...e, tower: "A", floor: 12, unit: "A-1203" })) });
+    events: list[0].events.map((e) => ({ ...e, tower: "A", floor: 12, unit: "A-1201" })) });
   return (_sample = list.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
 }
 export function leads() {
@@ -155,12 +162,15 @@ export function updateLead(id, patch) {
   const e = LS("leadEdits", {}); e[id] = { ...(e[id] || {}), ...patch }; SAVE("leadEdits", e);
 }
 // A live lead from this browser: its timeline is this session's real events
+// the client site this explorer is embedded in, if any (from /embed?client=...)
+const EMBED_CLIENT = typeof location !== "undefined" ? (new URLSearchParams(location.search).get("client") || "").replace(/[^a-z0-9.-]/gi, "").slice(0, 60) : "";
+
 // Sends an enquiry to the site's own back end and resolves with the response, so forms can show a failure.
 export async function submitLead(p) {
   if (!LIVE) return { ok: true };
   flush();
   return fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ vid: visitorId(), consent: true, page: location.pathname, ...p }) });
+    body: JSON.stringify({ vid: visitorId(), consent: true, page: location.pathname, ...p, extra: { ...(p.extra || {}), ...(EMBED_CLIENT ? { client: EMBED_CLIENT } : {}) } }) });
 }
 
 export function createLead({ name, phone, email = "", kind = "callback_requested", ctx = {}, extra = {}, home = "", send = true }) {
@@ -187,6 +197,7 @@ export const ENGAGEMENT_RULES = [
   ["Looked around a room in 360°", (l) => (l.events.some((e) => e.type === "room_360_opened") ? 10 : 0)],
   ["Requested pricing", (l) => (l.events.some((e) => e.type === "pricing_requested") ? 20 : 0)],
   ["Compared options", (l) => (l.events.some((e) => e.type === "comparison_started") ? 10 : 0)],
+  ["Saved homes to a shortlist", (l) => (l.events.some((e) => e.type === "home_saved") ? 15 : 0)],
   ["Asked for a callback or site visit", (l) => (l.events.some((e) => e.type === "callback_requested" || e.type === "site_visit_requested") ? 20 : 0)],
 ];
 export function engagement(l) {
@@ -202,7 +213,7 @@ export function analytics(days = 30) {
   const floors = Array.from({ length: FLOORS }, (_, i) => ({ floor: i + 1, A: Math.round((40 + 140 * hash("fa" + i) + (i > 9 && i < 18 ? 90 : 0)) * k), B: Math.round((30 + 110 * hash("fb" + i) + (i > 11 ? 60 : 0)) * k) }));
   const configs = [["Living room", 0.46], ["Main bedroom", 0.31], ["Dining", 0.23]].map(([c, s]) => ({ config: c, share: s }));
   const towers = [{ tower: "A", visits: Math.round(1460 * k) }, { tower: "B", visits: Math.round(1020 * k) }];
-  const funnel = [["Project visit", 2480], ["Tower selection", 1740], ["Floor exploration", 1210], ["Unit view", 820], ["Pricing request", 304], ["Enquiry", 186], ["Site visit request", 42]].map(([s, n]) => ({ step: s, n: Math.round(n * k) }));
+  const funnel = [["Project visit", 2480], ["Tower selection", 1740], ["Floor exploration", 1210], ["Unit view", 820], ["Pricing request", 304], ["Enquiry", 186], ["Qualified lead", 74], ["Site visit request", 42]].map(([s, n]) => ({ step: s, n: Math.round(n * k) }));
   const daily = Array.from({ length: days }, (_, i) => ({ day: new Date(Date.now() - (days - 1 - i) * DAY).toISOString().slice(0, 10), visitors: Math.round(62 + 16 * Math.sin(i / 2.7) + 9 * Math.sin(i * 1.9 + 1) + 6 * Math.cos(i * 4.3) + i * 0.9 + (i % 7 > 4 ? 18 : 0)), enquiries: Math.max(1, Math.round(5 + 2.5 * Math.sin(i / 2.1 + 2) + 1.5 * Math.cos(i * 3.1))) }));
   const campaigns = [["Meta Ads", 820, 58], ["Google Ads", 640, 52], ["Instagram", 360, 21], ["Organic", 280, 19], ["WhatsApp", 210, 24], ["Direct", 120, 8], ["Referral", 50, 4]].map(([s, v, e]) => ({ source: s, visitors: Math.round(v * k), enquiries: Math.round(e * k) }));
   return { kpi, floors, configs, towers, funnel, daily, campaigns };

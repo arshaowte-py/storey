@@ -33,3 +33,8 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
+[[redirects]]
+  from = "/embed"
+  to = "/index.html"
+  status = 200

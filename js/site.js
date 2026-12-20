@@ -1,8 +1,23 @@
 // Storey site. Plain ES modules, no build step. js/pano.js (the 360 viewer) loads only when a room is opened.
 
 // Fill these in before going live; the WhatsApp / email line under "Talk to us" stays hidden while they are empty.
-const CONFIG = { whatsapp: "", email: "" };
-import { floorStatus, floorUnits, UNIT_POLYS, STATUS_LABEL, track, createLead, liveEvents, EVENT_LABEL, engagement, leadById, analytics, submitLead } from "./data.js";
+const CONFIG = { whatsapp: "917028154267", email: "arshaowte@gmail.com" };
+// Embed mode: the explorer alone, full-frame inside a client's own website (see embed.js and /embed).
+// ?project=concept-01&client=their-site&accent=2f5d50&view=0
+const EMB = (() => {
+  const q = new URLSearchParams(location.search);
+  if (!/\/embed\/?$/.test(location.pathname) && !q.has("embed")) return null;
+  const hex = (q.get("accent") || "").replace("#", "");
+  return { project: q.get("project") || "concept-01", view: Math.max(0, parseInt(q.get("view")) || 0),
+    client: (q.get("client") || "").replace(/[^a-z0-9.-]/gi, "").slice(0, 60), accent: /^[0-9a-f]{6}$/i.test(hex) ? "#" + hex : "" };
+})();
+soundDefault(!EMB);
+if (EMB) {
+  document.documentElement.classList.add("embed");
+  if (EMB.accent) { document.documentElement.style.setProperty("--client", EMB.accent); document.documentElement.classList.add("embed-accent"); }
+}
+import { floorStatus, floorUnits, UNIT_POLYS, STATUS_LABEL, track, createLead, liveEvents, EVENT_LABEL, engagement, leadById, analytics, submitLead, leads } from "./data.js";
+import { play, setSound, soundOn, soundDefault, tapLater } from "./sound.js";
 const PROJ = { "concept-01": "twin-towers", "concept-02": "villa-enclave", "concept-03": "park-plots", "concept-04": "workspace", "concept-05": "township" };
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -186,7 +201,9 @@ function renderProfile() {
   } else {
     lead = leadById("L1001");
     name = lead.name; sub = "Sample buyer · not a real person";
-    facts = [["Looked at", "Twin towers · Tower A · Floor 12 · Home A-1201"], ["Home", "4 BHK · about 3,490 sq ft"], ["Rooms in 360°", "Living room, main bedroom"], ["Came from", lead.source], ["Visits", `${lead.visits} in 5 days`]];
+    const seen = [...new Set(lead.events.filter((e) => e.type === "room_360_opened").map((e) => ROOMNAME[e.room] || e.room))];
+    facts = [["Looked at", `Twin towers · Tower ${lead.tower} · Floor ${lead.floor} · Home ${lead.unit}`], ["Home", "4 BHK · about 3,490 sq ft"], ["Rooms in 360°", seen.join(", ") || "None yet"],
+             ["Came from", lead.source], ["Visits", `${lead.visits} in 5 days`], ["Status", lead.status], ["Owner", lead.assignedTo]];
     events = [...lead.events].reverse().slice(0, 6);
   }
   const eng = engagement(lead);
@@ -213,6 +230,12 @@ function renderDash() {
   $(".dash-top-floor", dash).textContent = `Tower ${top[0][0]} · Floor ${top[0][1]}`;
   const max = top[0][2];
   $(".dash-bars", dash).innerHTML = top.slice(0, 5).map(([t, f, v]) => `<div title="${n(v)} views"><span>${t} · Floor ${f}</span><i class="${t === "B" ? "b" : ""}" style="width:${Math.round((v / max) * 100)}%"></i></div>`).join("");
+  const pick = ["Project visit", "Floor exploration", "Enquiry", "Qualified lead", "Site visit request"], NAMES = { "Project visit": "Visited", "Floor exploration": "Explored a floor", Enquiry: "Enquired", "Qualified lead": "Qualified", "Site visit request": "Asked for a site visit" };
+  const fun = pick.map((p) => a.funnel.find((f) => f.step === p)).filter(Boolean), f0 = fun[0].n;
+  $(".funnel", dash).innerHTML = fun.map((f) => `<li><span>${NAMES[f.step]}</span><i style="width:${Math.max(3, Math.round((f.n / f0) * 100))}%"></i><b>${n(f.n)}</b></li>`).join("");
+  const top5all = leads().filter((l) => l.sample).map((l) => ({ l, e: engagement(l) })).filter((x) => !/Converted|Lost/.test(x.l.status)).sort((x, y) => y.e.score - x.e.score);
+  const top5 = [...top5all.filter((x) => x.e.level === "High").slice(0, 2), ...top5all.filter((x) => x.e.level === "Medium").slice(0, 2), ...top5all.filter((x) => x.e.level === "Low").slice(0, 1)];
+  $(".leads-t tbody", dash).innerHTML = top5.map(({ l, e }) => `<tr><td><b>${l.name}</b><small>${l.source} · Home ${l.unit}</small></td><td><span class="lvl" data-level="${e.level}">${e.level}</span></td><td>${l.status}</td><td>${l.assignedTo}</td></tr>`).join("");
   const d = a.daily.map((x) => x.visitors), hi = Math.max(...d) * 1.1, W = 400, H = 120;
   const pts = d.map((v, i) => [(i / (d.length - 1)) * W, H - (v / hi) * H]);
   const line = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
@@ -279,7 +302,7 @@ OVERLAYS.c01floors().then(({ items }) => {
     p.setAttribute("role", "button");
     p.setAttribute("aria-label", `${it.kicker}, ${it.label}, ${it.status}`);
     p.dataset.id = it.id;
-    const pick = () => { hPinned = true; clearInterval(hTimer); heroShow(it.id); track("floor_explored", { project: "twin-towers", tower: it.id.split("-")[0], floor: Number(it.id.split("-")[1]) }); openExplorer(0, 1, { picked: it, night: hNight }); };
+    const pick = () => { play("pick"); hPinned = true; clearInterval(hTimer); heroShow(it.id); track("floor_explored", { project: "twin-towers", tower: it.id.split("-")[0], floor: Number(it.id.split("-")[1]) }); openExplorer(0, 1, { picked: it, night: hNight }); };
     p.addEventListener("click", pick);
     p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
     p.addEventListener("mouseenter", () => { if (!hPinned && matchMedia("(hover: hover)").matches) heroShow(it.id); });
@@ -315,7 +338,7 @@ function showConcept(i, focus) {
   if (focus) cxBtns[i].focus();
   cxView.setAttribute("aria-labelledby", `cx-${i}`);
   cxView.classList.remove("in"); void cxView.offsetWidth; cxView.classList.add("in");
-  cxPics = () => { setPic($(".p-day", cxView), c.id, c.card.day); setPic($(".p-night", cxView), c.id, c.card.night); };
+  cxPics = () => { setPic($(".p-day", cxView), c.id, c.card.day); setPic($(".p-night", cxView), c.id, c.card.night); $(".p-day", cxView).alt = c.title; };
   if (cxNear) cxPics();
   $(".cx-media", cxView).setAttribute("aria-label", `Explore ${c.title}`);
   $(".p-tag", cxView).textContent = KIND[c.id];
@@ -494,7 +517,7 @@ function setTod(v) {
 sRange.addEventListener("input", () => setTod(Number(sRange.value)));
 
 function openExplorer(i, k = 0, opts = {}) {
-  if (!sr.open) { sr.showModal(); if (history.state?.sr !== 1) history.pushState({ sr: 1 }, ""); }
+  if (!sr.open) { sr.showModal(); if (!EMB && history.state?.sr !== 1) history.pushState({ sr: 1 }, ""); if (!EMB || soundOn()) play("open"); }
   loadProject(i, k, opts);
 }
 function loadProject(i, k = 0, opts = {}) {
@@ -514,6 +537,7 @@ sLevels.addEventListener("click", (e) => { const b = e.target.closest("button");
 
 // Leave with a zoom toward where they clicked, arrive with a soft settle
 async function showView(k, ev, instant) {
+  if (ev) play("pick");
   if (!instant && !reduce) {
     const r = art.getBoundingClientRect();
     const x = ev?.clientX ?? innerWidth / 2, y = ev?.clientY ?? innerHeight / 2;
@@ -525,7 +549,7 @@ async function showView(k, ev, instant) {
   const v = concept.views[k];
   const fv = v.floors ? v.floors[floorPick[concept.id] ?? v.floorDefault ?? 0] : null;
   $$("button", sLevels).forEach((b, j) => b.setAttribute("aria-current", String(j === k)));
-  sCard.hidden = true; sCard.classList.remove("pinned"); selected = null; overlayData = null; unitSel = null; sSvg.classList.remove("show-status");
+  sCard.hidden = true; sCard.classList.remove("pinned"); selected = null; overlayData = null; unitSel = null; sSvg.classList.remove("show-status"); $(".sr-find").hidden = true; sSvg.classList.remove("filtering");
   sSvg.innerHTML = ""; sSpots.innerHTML = "";
   const loaded = new Promise((res) => { sA.onload = res; sA.addEventListener("error", res, { once: true }); setTimeout(res, 8000); });
   const slow = setTimeout(() => sr.classList.add("loading"), 200);
@@ -559,6 +583,7 @@ async function showView(k, ev, instant) {
       const first = pendingSel || picked?.id;
       if (first) select(first, true);
       pendingSel = null;
+      renderFind();
     } catch { sHint.textContent = "This view is still rendering."; }
   }
   if (concept.id === "concept-01" && k === 1) {
@@ -580,12 +605,12 @@ async function renderFloorPicker(k, v) {
   if (concept.id === "concept-01" && k === 1) {
     const items = (await OVERLAYS[concept.views[0].overlay]().catch(() => ({ items: [] }))).items;
     html = ["A", "B"].map((t) => `<optgroup label="Tower ${t}">${items.filter((it) => it.id.startsWith(t + "-")).sort((a, b) => parseInt(b.id.slice(2)) - parseInt(a.id.slice(2)))
-      .map((it) => `<option value="${it.id}"${it.id === picked?.id ? " selected" : ""}>Tower ${t} · ${it.label}${it.status ? " · " + cap(it.status) : ""}</option>`).join("")}</optgroup>`).join("");
-    sel.onchange = () => { picked = items.find((it) => it.id === sel.value); const [tw, fl] = sel.value.split("-"); track("floor_explored", { project: "twin-towers", tower: tw, floor: Number(fl) }); showView(1); };
+      .map((it) => `<option value="${it.id}"${it.id === (picked?.id || floorCtxId()) ? " selected" : ""}>Tower ${t} · ${it.label}${it.status ? " · " + cap(it.status) : ""}</option>`).join("")}</optgroup>`).join("");
+    sel.onchange = () => { play("pick"); picked = items.find((it) => it.id === sel.value); const [tw, fl] = sel.value.split("-"); track("floor_explored", { project: "twin-towers", tower: tw, floor: Number(fl) }); showView(1); };
   } else if (v.floors) {
     const cur = floorPick[concept.id] ?? v.floorDefault ?? 0;
     html = v.floors.map((f, i) => `<option value="${i}"${i === cur ? " selected" : ""}>${f.name}</option>`).join("");
-    sel.onchange = () => { floorPick[concept.id] = Number(sel.value); showView(viewIdx); };
+    sel.onchange = () => { play("pick"); floorPick[concept.id] = Number(sel.value); showView(viewIdx); };
   }
   if (concept.views[viewIdx] !== v) return;
   sel.innerHTML = html; box.hidden = !html;
@@ -593,7 +618,8 @@ async function renderFloorPicker(k, v) {
 }
 
 /* One home per floor: its outline, its card, and requests that create a lead */
-const floorCtx = () => { const [tower, floor] = (picked?.id || "A-12").split("-"); return { project: "twin-towers", tower, floor: Number(floor) }; };
+const floorCtxId = () => picked?.id || "A-12";   // the floor shown when none is picked; the picker and the heading both use it
+const floorCtx = () => { const [tower, floor] = floorCtxId().split("-"); return { project: "twin-towers", tower, floor: Number(floor) }; };
 let unitSel = null;
 function drawUnits() {
   const { tower, floor } = floorCtx();
@@ -608,10 +634,11 @@ function unitCard(u, pinned) {
     <p class="sc-t"><span class="sc-name">Home</span><span class="sc-big">${u.id}</span></p>
     <dl class="sc-f"><div><dt>Configuration</dt><dd>${u.config}</dd></div><div><dt>Carpet area</dt><dd>About ${fmt(u.carpet)} sq ft</dd></div><div><dt>Also</dt><dd>${u.extras}</dd></div></dl>
     <p class="sc-st ${u.status === "available" ? "available" : u.status === "sold" ? "sold" : "booked"}">Sample availability · ${STATUS_LABEL[u.status]}</p>
-    ${pinned ? `<div class="sc-acts">${room ? `<button type="button" class="go" data-room="${room.id}">Step inside</button>` : ""}<button type="button" data-ask="pricing_requested">Request price</button></div>
+    ${pinned ? `<div class="sc-acts">${room ? `<button type="button" class="go" data-room="${room.id}">Step inside</button>` : ""}${saveBtn(`concept-01:${u.id}`, `Twin towers · Home ${u.id}`)}<button type="button" data-ask="pricing_requested">Request price</button></div>
     <div class="sc-acts"><button type="button" data-ask="callback_requested">Request a callback</button><button type="button" data-ask="site_visit_requested">Book a site visit</button></div>` : ""}`;
 }
 function selectUnit(id, ev) {
+  if (ev) play("pick");
   const u = floorUnits(...Object.values(floorCtx()).slice(1)).find((x) => x.id === id); if (!u) return;
   unitSel = u;
   $$("polygon", sSvg).forEach((p) => p.classList.toggle("sel", p.dataset.unit === id));
@@ -655,7 +682,7 @@ $(".ask-form").addEventListener("submit", async (e) => {
   } catch { $(".ask-err", askEl).textContent = "Your request didn’t go through. Try again."; btn.disabled = false; return; }
   btn.disabled = false;
   createLead({ name, phone, kind, ctx: { ...floorCtx(), unit: unitSel?.id }, home, send: false });
-  f.reset(); $(".ask-form", askEl).hidden = true; $(".ask-done", askEl).hidden = false;
+  f.reset(); $(".ask-form", askEl).hidden = true; $(".ask-done", askEl).hidden = false; play("done");
 });
 
 function addPin(x, y, n, label, room) {
@@ -686,7 +713,7 @@ function cardHTML(it, pinned) {
     ${it.text ? `<p class="sc-name" style="font-size:14px;margin-bottom:8px">${it.text}</p>` : ""}
     <dl class="sc-f">${it.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
     <p class="sc-st ${st}">${st === "none" ? "" : `Sample availability · ${cap(st)}`}</p>
-    ${pinned && nx ? `<div class="sc-acts"><button type="button" class="go" data-next>${nx[1]}</button></div>` : ""}`;
+    ${pinned ? `<div class="sc-acts">${nx ? `<button type="button" class="go" data-next>${nx[1]}</button>` : ""}${saveBtn(`${concept.id}:${it.id}`, `${concept.title} · ${it.kicker ? it.kicker + " · " : ""}${it.label}`)}</div>` : ""}`;
 }
 function placeCard(x, y) {
   const w = sCard.offsetWidth, h = sCard.offsetHeight;
@@ -700,6 +727,7 @@ function polyPoint(it) {
   return [r.left + Math.max(...xs) * r.width, r.top + ((Math.min(...ys) + Math.max(...ys)) / 2) * r.height];
 }
 function select(id, quiet) {
+  if (!quiet) play("pick");
   const it = overlayData?.items.find((x) => x.id === id);
   if (!it) return;
   selected = it; picked = it;
@@ -738,13 +766,14 @@ sCard.addEventListener("click", (e) => {
 $(".sr-pj").innerHTML = CONCEPTS.map((c, j) => `<li><button type="button" data-p="${j}"><img alt="" loading="lazy"><span><b>${c.title}</b><small>${KIND[c.id]}, ${c.place}</small></span></button></li>`).join("");
 $$(".sr-pj img").forEach((img, j) => setPic(img, CONCEPTS[j].id, CONCEPTS[j].card.day));
 const projBtn = $(".sr-proj");
-function toggleProjects(on = sProjects.hidden) { sProjects.hidden = !on; projBtn.setAttribute("aria-expanded", String(on)); }
+function toggleProjects(on = sProjects.hidden) { if (EMB) on = false; sProjects.hidden = !on; projBtn.setAttribute("aria-expanded", String(on)); }
 projBtn.addEventListener("click", () => toggleProjects());
 $(".sr-pj").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { toggleProjects(false); loadProject(Number(b.dataset.p)); } });
 
 /* Room card: 360 with a compass, and a way on to the next room */
 let viewer = null, roomList = [], roomAt = 0;
 async function openRoom(room, n) {
+  play("open");
   roomList = ROOMS[concept.id]; roomAt = Math.max(0, roomList.indexOf(room));
   sRoom.hidden = false; toggleProjects(false);
   if (!viewer) {
@@ -781,6 +810,7 @@ $(".sr-x").addEventListener("click", () => sr.close());
 sr.addEventListener("cancel", (e) => {
   if (!sRoom.hidden) { e.preventDefault(); closeRoom(); }
   else if (!sProjects.hidden) { e.preventDefault(); toggleProjects(false); }
+  else if (EMB) { e.preventDefault(); try { parent.postMessage({ source: "storey", event: "escape" }, "*"); } catch {} }   // lets the host page close its overlay
 });
 sr.addEventListener("close", () => { closeRoom(); toggleProjects(false); if (history.state?.sr === 1) history.back(); });
 addEventListener("popstate", () => { if (sr.open) sr.close(); });
@@ -793,6 +823,7 @@ function setSelection(text) {
 }
 $(".sel-x").addEventListener("click", () => setSelection(""));
 function book() {
+  if (EMB) { openAsk("site_visit_requested"); return; }
   sr.close();
   setSelection(sampleText());
   $("#talk").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
@@ -862,7 +893,7 @@ form.addEventListener("submit", async (e) => {
     if (!res.ok) throw new Error(String(res.status));
     createLead({ ...lead, ctx: {}, send: false });
     form.reset(); setSelection("");
-    status.textContent = "Thanks. We’ve received your details. We’ll contact you to discuss your project and quote.";
+    status.textContent = "Thanks. We’ve received your details. We’ll contact you to discuss your project and quote."; play("done");
     status.classList.add("ok");
   } catch {
     // keep everything they typed
@@ -879,3 +910,119 @@ if (CONFIG.whatsapp || CONFIG.email) {
   else { wa.remove(); sep.remove(); direct.firstChild.textContent = "Prefer email? Write to "; }
   if (CONFIG.email) { mail.href = `mailto:${CONFIG.email}`; mail.textContent = CONFIG.email; } else { mail.remove(); sep.remove(); }
 }
+
+/* ======================= Embed: open the client's project at once ======================= */
+if (EMB) {
+  $$(".sr-book").forEach((b) => (b.textContent = "Book a site visit"));
+  projBtn.tabIndex = -1;   // fixed to this project, so not a control
+  const i = Math.max(0, CONCEPTS.findIndex((c) => c.id === EMB.project));
+  openExplorer(i, Math.min(EMB.view, LEVELS[CONCEPTS[i].id].length - 1));
+  requestAnimationFrame(() => document.activeElement?.blur());   // no focus ring on first view inside the host page
+}
+
+/* ======================= Sound: a soft tick for every other tap, and the mute buttons ======================= */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, a[href], summary, [role=button], [role=radio], [role=tab]");
+  if (t && !t.matches(".snd")) tapLater();   // skipped when the click already made its own sound
+}, true);
+const sndBtns = $$(".snd");
+const sndSync = () => sndBtns.forEach((b) => { b.setAttribute("aria-pressed", String(soundOn())); b.setAttribute("aria-label", soundOn() ? "Mute sounds" : "Turn sounds on"); });
+sndBtns.forEach((b) => b.addEventListener("click", () => { setSound(!soundOn()); sndSync(); }));
+sndSync();
+
+/* ======================= WhatsApp everywhere, with what the visitor is looking at ======================= */
+const waLink = (text) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
+const waFloat = $(".wa-float"), srWa = $(".sr-wa");
+if (!CONFIG.whatsapp || EMB) { waFloat?.remove(); srWa?.remove(); }
+else {
+  waFloat.href = waLink("Hi Storey, I'd like to talk about a project.");
+  const upd = () => { srWa.href = waLink(`Hi Storey, I was exploring ${sampleText() || concept?.title || "your demo"} and would like to talk.`); };
+  srWa.addEventListener("pointerdown", upd); srWa.addEventListener("focus", upd); upd();
+  [srWa, waFloat].forEach((a) => a.addEventListener("click", () => track("whatsapp_opened", { project: concept ? PROJ[concept.id] || "" : "" })));
+}
+
+/* ======================= Floor stepper and tower locator in the floor picker ======================= */
+const fBox = $(".sr-floor"), fSel = $("select", fBox), fLoc = $(".sr-loc", fBox);
+const floorOf = (o) => Number((o.textContent.match(/Floor (\d+)/) || [])[1]);
+function stepFloor(d) {
+  const cur = fSel.selectedOptions[0]; if (!cur) return;
+  const group = [...(cur.parentElement.tagName === "OPTGROUP" ? cur.parentElement.children : fSel.options)];
+  const next = group.find((o) => floorOf(o) === floorOf(cur) + d);
+  if (!next) return;
+  fSel.value = next.value; fSel.dispatchEvent(new Event("change"));
+}
+$$(".sr-step", fBox).forEach((b) => b.addEventListener("click", () => stepFloor(Number(b.dataset.d))));
+function drawLoc() {
+  const groups = fSel.querySelector("optgroup") ? [...fSel.querySelectorAll("optgroup")] : [fSel];
+  const cur = fSel.selectedOptions[0];
+  const cols = groups.map((g) => [...g.querySelectorAll("option")].map(floorOf).filter(Boolean)).filter((c) => c.length);
+  if (!cols.length || !cur) { fLoc.innerHTML = ""; return; }
+  const n = Math.max(...cols.map((c) => c.length)), bh = 26 / n, w = 7, gap = 4;
+  fLoc.setAttribute("viewBox", `0 0 ${cols.length * (w + gap) - gap} 28`);
+  fLoc.innerHTML = cols.map((c, gi) => c.map((f) => {
+    const on = groups[gi].contains(cur) && f === floorOf(cur);
+    return `<rect x="${gi * (w + gap)}" y="${(28 - f * bh).toFixed(2)}" width="${w}" height="${Math.max(0.6, bh - 0.35).toFixed(2)}" rx=".4" class="${on ? "on" : ""}"/>`;
+  }).join("")).join("");
+}
+fSel.addEventListener("change", drawLoc);
+new MutationObserver(drawLoc).observe(fSel, { childList: true, subtree: true });
+
+/* ======================= Shortlist: hearts on homes, floors, villas and plots ======================= */
+const SAVE_KEY = "storey.saved";
+let saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || []; } catch { return []; } })();
+const isSaved = (k) => saved.some((x) => x.k === k);
+function saveBtn(k, label) {
+  const on = isSaved(k);
+  return `<button type="button" class="save" data-save="${k}" data-label="${label.replace(/"/g, "&quot;")}" aria-pressed="${on}">${on ? "Saved" : "Save"}</button>`;
+}
+const listBtn = $(".sr-list");
+function syncList() {
+  listBtn.hidden = !saved.length; $("b", listBtn).textContent = saved.length;
+  listBtn.title = saved.map((x) => x.label).join("\n");
+}
+sCard.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-save]"); if (!b) return;
+  const k = b.dataset.save;
+  if (isSaved(k)) saved = saved.filter((x) => x.k !== k);
+  else { saved.push({ k, label: b.dataset.label }); play("pick"); const [c, id] = k.split(":"); track("home_saved", { project: PROJ[c] || c, unit: id }); }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved.slice(-12))); } catch {}
+  b.setAttribute("aria-pressed", String(isSaved(k))); b.textContent = isSaved(k) ? "Saved" : "Save";
+  syncList();
+});
+// the shortlist goes with a site-visit request, so the sales team sees every home the buyer kept
+listBtn.addEventListener("click", () => {
+  openAsk("site_visit_requested");
+  $(".ask-u", askEl).textContent = `Shortlist: ${saved.map((x) => x.label.replace(/^[^·]+· /, "")).join(", ")}`;
+});
+syncList();
+
+/* ======================= Find your home: filters that light up matching floors, villas or plots ======================= */
+const findBox = $(".sr-find"), fRange = $(".sf-range", findBox), fAv = $(".sf-av input", findBox), fCount = $(".sf-count", findBox);
+let fBand = "all";
+const numOf = (it) => Number((it.label.match(/(\d+)/) || [])[1]);
+function renderFind() {
+  const items = overlayData?.items || [];
+  const withStatus = items.filter((it) => it.status && it.status !== "none");
+  if (items.length < 6 || !withStatus.length) { findBox.hidden = true; return; }
+  const floors = items.every((it) => /^Floor/.test(it.label));
+  const nums = items.map(numOf).filter(Boolean), lo = Math.min(...nums), hi = Math.max(...nums), third = Math.ceil((hi - lo + 1) / 3);
+  const bands = floors ? [["all", "All floors"], ["low", `Low ${lo}–${lo + third - 1}`], ["mid", `Mid ${lo + third}–${lo + 2 * third - 1}`], ["high", `High ${lo + 2 * third}–${hi}`]] : [];
+  fRange.innerHTML = bands.map(([k, t]) => `<button type="button" data-band="${k}" aria-pressed="${k === fBand}">${t}</button>`).join("");
+  fRange.hidden = !bands.length;
+  findBox.dataset.lo = lo; findBox.dataset.third = third; findBox.hidden = false;
+  applyFind();
+}
+function applyFind() {
+  const items = overlayData?.items || []; if (!items.length) return;
+  const lo = Number(findBox.dataset.lo), t = Number(findBox.dataset.third);
+  const inBand = (n) => fBand === "all" || (fBand === "low" ? n < lo + t : fBand === "mid" ? n >= lo + t && n < lo + 2 * t : n >= lo + 2 * t);
+  const ok = (it) => inBand(numOf(it)) && (!fAv.checked || it.status === "available");
+  const active = fBand !== "all" || fAv.checked;
+  sSvg.classList.toggle("filtering", active);
+  let n = 0;
+  items.forEach((it) => { const m = ok(it); if (m) n++; sSvg.querySelector(`polygon[data-id="${it.id}"]`)?.classList.toggle("match", active && m); });
+  const unit = /^Floor/.test(items[0].label) ? (concept.id === "concept-01" ? "homes" : "floors") : /^Villa/.test(items[0].label) ? "villas" : "plots";
+  fCount.textContent = active ? `${n} of ${items.length} ${unit} match` : `${items.length} ${unit}`;
+}
+fRange.addEventListener("click", (e) => { const b = e.target.closest("[data-band]"); if (!b) return; fBand = b.dataset.band; $$("button", fRange).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); play("pick"); applyFind(); });
+fAv.addEventListener("change", () => { play("pick"); applyFind(); });

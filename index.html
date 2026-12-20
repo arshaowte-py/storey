@@ -22,6 +22,9 @@
 <link rel="preload" href="fonts/newsreader-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Storey", "url": "https://storeyspaces.vercel.app/", "logo": "https://storeyspaces.vercel.app/favicon.svg", "image": "https://storeyspaces.vercel.app/og-v3.jpg", "slogan": "Property, Reimagined.", "description": "Interactive property experiences: a digital sales and intelligence platform for real estate developers.", "email": "arshaowte@gmail.com", "telephone": "+91-7028154267", "areaServed": "Pune, India"}</script>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <a class="skip" href="#work">Skip to the concepts</a>
@@ -35,6 +38,7 @@
     <a href="#packages">Packages</a>
     <a href="#faq">Questions</a>
   </nav>
+  <button class="snd" type="button" aria-pressed="true" aria-label="Mute sounds"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path class="snd-w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="snd-x" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   <a class="btn btn-brass btn-sm" href="#talk">Talk to us</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
 </header>
@@ -43,7 +47,7 @@
   <!-- Hero: the product itself. Floors of Concept 01 light up with their status; tap one. -->
   <section class="hero" aria-label="Introduction">
     <div class="hero-art">
-      <img class="hero-img hero-day" data-photo="concept-01/hero_day.jpg" alt="" aria-hidden="true">
+      <img class="hero-img hero-day" data-photo="concept-01/hero_day.jpg" alt="The Twin Towers concept by day" aria-hidden="true">
       <img class="hero-img hero-night" data-photo="concept-01/hero_night.jpg" alt="Twin residential towers lit at dusk above a landscaped podium, Kalyani Nagar, Pune" fetchpriority="high">
       <svg class="hero-svg" viewBox="0 0 1 1" preserveAspectRatio="none" aria-label="Floors of the two towers"></svg>
     </div>
@@ -140,15 +144,24 @@
     <div class="wrap team-head">
       <div>
         <p class="sec-k">Understand buyers</p>
-        <h2>What your team sees.</h2>
-        <p>Every enquiry arrives with what the buyer explored. Try a floor or a room above, then look here.</p>
+        <h2>Turn property exploration into sales intelligence.</h2>
+      <p>Every enquiry arrives with what the buyer explored. Try a floor or a room above, then look here.</p>
       </div>
       <div class="seg team-mode" role="radiogroup" aria-label="Buyer profile">
         <button type="button" role="radio" aria-checked="true" data-pm="you">Your visit</button>
         <button type="button" role="radio" aria-checked="false" data-pm="sample">Sample buyer</button>
       </div>
     </div>
-    <div class="wrap">
+        <div class="wrap">
+      <ul class="gains">
+        <li><b>Buyers can shortlist before they visit</b><span>They compare floors, layouts and rooms on their own, on any phone.</span></li>
+        <li><b>Your team sees what each buyer explored</b><span>Every enquiry names the floors, homes and rooms they looked at.</span></li>
+        <li><b>Follow up on the warmest leads first</b><span>An interest level built from what each buyer did and asked for.</span></li>
+        <li><b>Fewer repeat explanations</b><span>Plans, sizes and room views answer the usual questions before the call.</span></li>
+        <li><b>See which homes draw attention</b><span>Most-explored floors and rooms, across the whole project.</span></li>
+      </ul>
+    </div>
+<div class="wrap">
       <div class="dash" aria-label="Sample sales view for Twin towers">
         <div class="dash-top"><b>Twin towers</b><span>Sales view</span><span class="dash-chip">Sample data · Last 30 days</span></div>
         <div class="dash-grid">
@@ -159,6 +172,8 @@
           <div class="dk dk-kpi"><small>Returning visitors</small><b data-k="returning"></b></div>
           <div class="dk dk-line"><small>Visitors per day</small><svg class="dash-svg" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="Visitors per day, sample data"></svg></div>
           <div class="dk dk-floors"><small>Most explored floors</small><div class="dash-legend"><span class="la">Tower A</span><span class="lb">Tower B</span></div><div class="dash-bars"></div></div>
+          <div class="dk dk-funnel"><small>From visit to site visit</small><ol class="funnel"></ol></div>
+          <div class="dk dk-leads"><small>Leads to follow up</small><table class="leads-t"><thead><tr><th>Buyer</th><th>Interest</th><th>Status</th><th>Owner</th></tr></thead><tbody></tbody></table></div>
           <article class="dk prof" aria-live="polite" aria-label="Buyer profile">
             <header class="prof-h"><span class="prof-av" aria-hidden="true"></span><div><b class="prof-name"></b><small class="prof-sub"></small></div><span class="prof-tag"></span></header>
             <dl class="prof-facts"></dl>
@@ -175,11 +190,11 @@
       <h3>One model, everywhere you sell.</h3>
       <p class="sell-p">Enquiries reach WhatsApp, email or your sales system, with the home the buyer chose.</p>
       <ul class="sell-list">
-        <li><div class="sv sv-web" aria-hidden="true"><div class="sv-laptop"><img src="renders/concept-01/stills/floor18_glow.webp" alt="" loading="lazy" decoding="async"><i class="sv-glow"></i></div><span class="sv-base"></span></div><b>Website</b><span>Buyers explore and enquire</span></li>
-        <li><div class="sv sv-chat" aria-hidden="true"><div class="sv-phone"><span class="sv-bub in">Which floors are still available?</span><span class="sv-bub out"><img src="renders/concept-01/stills/plan_above.webp" alt="" loading="lazy" decoding="async"><em>Tower A · Floor 18 · Explore in 3D</em></span></div></div><b>Instagram and WhatsApp</b><span>Share a link to a floor</span></li>
-        <li><div class="sv sv-kiosk" aria-hidden="true"><div class="sv-screen"><img src="renders/concept-01/stills/lobby_view.webp" alt="" loading="lazy" decoding="async"></div><span class="sv-stand"></span></div><b>Sales office</b><span>A touchscreen walkthrough</span></li>
-        <li><div class="sv sv-board" aria-hidden="true"><div class="sv-bill"><img src="renders/concept-01/stills/deck_lounge.webp" alt="" loading="lazy" decoding="async"><span class="sv-qr"><svg class="qr" viewBox="0 0 7 7" aria-hidden="true"><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z" fill="#161514"/><path d="M1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z" fill="#fff"/></svg><small>Scan to explore</small></span></div><span class="sv-legs"></span></div><b>Hoardings</b><span>Scan a QR code to explore</span></li>
-        <li><div class="sv sv-brochure" aria-hidden="true"><div class="sv-page"><img src="renders/concept-01/stills/living_night.webp" alt="" loading="lazy" decoding="async"><span class="sv-qr"><svg class="qr" viewBox="0 0 7 7" aria-hidden="true"><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z" fill="#161514"/><path d="M1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z" fill="#fff"/></svg></span></div><div class="sv-page back"></div></div><b>Brochures</b><span>Each plan opens in 3D</span></li>
+        <li><div class="sv sv-web" aria-hidden="true"><div class="sv-laptop"><img src="renders/concept-01/stills/floor18_glow.webp" alt="Website view: two dark glass towers at dusk with floor 18 lit up" loading="lazy" decoding="async"><i class="sv-glow"></i></div><span class="sv-base"></span></div><b>Website</b><span>Buyers explore and enquire</span></li>
+        <li><div class="sv sv-chat" aria-hidden="true"><div class="sv-phone"><span class="sv-bub in">Which floors are still available?</span><span class="sv-bub out"><img src="renders/concept-01/stills/plan_above.webp" alt="A 4 BHK home seen from above with the roof lifted off" loading="lazy" decoding="async"><em>Tower A · Floor 18 · Explore in 3D</em></span></div></div><b>Instagram and WhatsApp</b><span>Share a link to a floor</span></li>
+        <li><div class="sv sv-kiosk" aria-hidden="true"><div class="sv-screen"><img src="renders/concept-01/stills/lobby_view.webp" alt="Private lift lobby opening into the living room" loading="lazy" decoding="async"></div><span class="sv-stand"></span></div><b>Sales office</b><span>A touchscreen walkthrough</span></li>
+        <li><div class="sv sv-board" aria-hidden="true"><div class="sv-bill"><img src="renders/concept-01/stills/deck_lounge.webp" alt="Deck lounge with a view over the city" loading="lazy" decoding="async"><span class="sv-qr"><svg class="qr" viewBox="0 0 7 7" aria-hidden="true"><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z" fill="#161514"/><path d="M1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z" fill="#fff"/></svg><small>Scan to explore</small></span></div><span class="sv-legs"></span></div><b>Hoardings</b><span>Scan a QR code to explore</span></li>
+        <li><div class="sv sv-brochure" aria-hidden="true"><div class="sv-page"><img src="renders/concept-01/stills/living_night.webp" alt="Living room in the evening" loading="lazy" decoding="async"><span class="sv-qr"><svg class="qr" viewBox="0 0 7 7" aria-hidden="true"><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z" fill="#161514"/><path d="M1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z" fill="#fff"/></svg></span></div><div class="sv-page back"></div></div><b>Brochures</b><span>Each plan opens in 3D</span></li>
       </ul>
     </div>
   </section>
@@ -187,7 +202,25 @@
 
   
 
-  <!-- How it works -->
+  <!-- Traditional vs Storey -->
+<section id="compare" class="compare" aria-labelledby="cmp-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="cmp-h">Brochure to experience.</h2>
+      <p>Storey doesn’t replace your sales team or the site visit. It gives both more to work with.</p>
+    </div>
+    <div class="cmp" role="table" aria-label="Traditional property journey compared with Storey">
+      <div class="cmp-row cmp-h" role="row"><span role="columnheader">Usually</span><span role="columnheader">With Storey</span></div>
+      <div class="cmp-row" role="row"><span role="cell">Static brochures and floor plans</span><span role="cell">Buyers explore the project, floors and homes themselves</span></div>
+      <div class="cmp-row" role="row"><span role="cell">Sales teams explain every layout</span><span role="cell">Layouts, sizes and rooms in 360° answer the basics first</span></div>
+      <div class="cmp-row" role="row"><span role="cell">Little idea what a buyer liked</span><span role="cell">Each enquiry shows what they explored and asked for</span></div>
+      <div class="cmp-row" role="row"><span role="cell">Enquiries scattered across calls and chats</span><span role="cell">One lead view with status, owner and next step</span></div>
+      <div class="cmp-row" role="row"><span role="cell">Visits before buyers know what they want</span><span role="cell">Buyers can arrive with a shortlist</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
   <section id="process" class="process">
     <div class="wrap">
       <div class="sec-head">
@@ -199,6 +232,11 @@
         <li><span class="step-n">2</span><h3>Review on a private link</h3><p>Walk through the 3D model and ask for changes.</p></li>
         <li><span class="step-n">3</span><h3>Approve for launch</h3><p>It goes live on your website. Enquiries reach the channel you choose.</p></li>
       </ol>
+      <div class="trust">
+        <div><h3>What we need from you</h3><ul class="ticks"><li>Floor plans and elevations (AutoCAD, Revit, SketchUp or PDF)</li><li>Finishes or your brochure, for materials and colours</li><li>Your unit list, sizes and availability</li><li>Where enquiries should go: WhatsApp, email or your team</li></ul></div>
+        <div><h3>After launch</h3><ul class="ticks"><li>We host the experience and keep it running</li><li>Availability updates when you send changes</li><li>Your enquiries and buyer data stay yours</li><li>A dashboard of visits, interest and leads for your team</li></ul></div>
+        <div class="trust-pilot"><h3>Start with a pilot</h3><p>Try it on one project you’re already selling, from a single image, before committing to a full model.</p><a class="btn btn-ghost" href="#talk" data-package="Pilot" data-note="I’d like to start with a pilot.">Ask about a pilot</a></div>
+      </div>
     </div>
   </section>
 
@@ -211,7 +249,7 @@
       </div>
       <ol class="tiers">
         <li class="tier t-pilot">
-          <div class="tier-pic"><img src="renders/concept-01/stills/living_view.webp" alt="" loading="lazy" decoding="async"></div>
+          <div class="tier-pic"><img src="renders/concept-01/stills/living_view.webp" alt="Living room with floor-to-ceiling windows" loading="lazy" decoding="async"></div>
           <h3>Pilot</h3>
           <p class="tier-best"><span>Best for</span>Trying it on a project you are already selling</p>
           <ul class="ticks"><li>One of your project images, made interactive</li><li>Buyers tap a floor, villa or plot and see if it’s available</li><li>Your sales team gets the home each buyer chose</li></ul>
@@ -219,7 +257,7 @@
           <a class="btn btn-brass" href="#talk" data-package="Pilot">Start a pilot</a>
         </li>
         <li class="tier t-project">
-          <div class="tier-pic"><img src="renders/concept-01/stills/towers_dusk.webp" alt="" loading="lazy" decoding="async"></div>
+          <div class="tier-pic"><img src="renders/concept-01/stills/towers_dusk.webp" alt="Both towers at dusk with floor 18 glowing" loading="lazy" decoding="async"></div>
           <h3>Project</h3>
           <p class="tier-best"><span>Best for</span>A new tower, villa or plot launch</p>
           <ul class="ticks"><li>A 3D model of your project from your plans</li><li>Every floor, villa or plot to choose from, with rooms in 360°</li><li>Availability from your sales sheet, enquiries to WhatsApp, email or your sales system</li></ul>
@@ -227,7 +265,7 @@
           <a class="btn btn-ghost" href="#talk" data-package="Project">Plan a project</a>
         </li>
         <li class="tier t-township">
-          <div class="tier-pic"><img src="renders/concept-05/photo/hero_day.webp" alt="" loading="lazy" decoding="async"></div>
+          <div class="tier-pic"><img src="renders/concept-05/photo/hero_day.webp" alt="Aerial view of the township concept" loading="lazy" decoding="async"></div>
           <h3>Township</h3>
           <p class="tier-best"><span>Best for</span>Large developments launched in phases</p>
           <ul class="ticks"><li>Everything in Project, across every phase</li><li>A masterplan that opens phase by phase</li><li>Parks, amenities and the high street to explore</li></ul>
@@ -268,11 +306,14 @@
         </fieldset>
         <p class="hp"><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
         <p class="req-note">* Required fields</p>
-        <div class="row3">
-          <label>Name *<input name="name" autocomplete="name" required aria-describedby="e-name"><small class="f-err" id="e-name"></small></label>
-          <label>Company *<input name="company" autocomplete="organization" required aria-describedby="e-company"><small class="f-err" id="e-company"></small></label>
-          <label>Phone or WhatsApp *<input name="phone" type="tel" autocomplete="tel" required inputmode="tel" aria-describedby="e-phone"><small class="f-err" id="e-phone"></small></label>
-        </div>
+        <div class="row2">
+            <label>Name *<input name="name" autocomplete="name" required aria-describedby="e-name"><small class="f-err" id="e-name"></small></label>
+            <label>Company *<input name="company" autocomplete="organization" required aria-describedby="e-company"><small class="f-err" id="e-company"></small></label>
+          </div>
+          <div class="row2">
+            <label>Phone or WhatsApp *<input name="phone" type="tel" autocomplete="tel" required inputmode="tel" aria-describedby="e-phone"><small class="f-err" id="e-phone"></small></label>
+            <label>Project location<input name="location" placeholder="e.g. Baner, Pune" autocomplete="address-level2"></label>
+          </div>
         <p class="sel-line" hidden>From the demo: <span class="sel-text"></span> <button type="button" class="sel-x">Remove</button></p>
         <details class="more">
           <summary>Add project details (optional)</summary>
@@ -290,7 +331,6 @@
               <select name="stage"><option value="">Select stage</option><option>Pre-launch</option><option>Launched, under construction</option><option>Ready to move</option></select>
             </label>
           </div>
-          <label>Project location<input name="location" placeholder="e.g. Baner, Pune"></label>
           <label>Notes<textarea name="message" rows="3" placeholder="Towers, floors, launch date, what you want buyers to see"></textarea></label>
         </details>
         <button class="btn btn-brass" type="submit">Send enquiry</button>
@@ -305,6 +345,10 @@
     <div class="wrap faq-grid">
       <h2>Questions developers ask.</h2>
       <div class="qs">
+        <details>
+          <summary>We already have a website. Do we need a new one?</summary>
+          <p>No. Your web team adds one line, and the 3D experience appears on your project page or behind an “Explore in 3D” button, in your colours. Enquiries reach your sales team, and your own analytics and Meta Pixel count them. <a href="demo/kestrel/">See it on a sample developer website</a>.</p>
+        </details>
         <details>
           <summary>Do buyers need an app?</summary>
           <p>No. Share a link on WhatsApp. It opens in their browser.</p>
@@ -347,7 +391,7 @@
           <p>No. All five are original Storey concepts with sample availability.</p>
         </details>
         </div>
-        <button class="link-btn qs-toggle" type="button" aria-expanded="false">Show all 10 questions</button>
+        <button class="link-btn qs-toggle" type="button" aria-expanded="false">Show all 11 questions</button>
       </div>
     </div>
   </section>
@@ -377,6 +421,8 @@
 </footer>
 
 <!-- Showroom: full-screen explorer for every project -->
+<a class="wa-float" href="#" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c.5 1 1.3 1.8 2.3 2.3l.6-.5c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.4.7-.6.3-1.4.5-2.3.2a8 8 0 0 1-4.6-4.6c-.3-.9-.1-1.7.2-2.3z" fill="currentColor"/></svg><span>Chat with us</span></a>
+
 <dialog class="sr" aria-label="Project showroom">
   <div class="sr-stage"><div class="sr-art">
     <img class="sr-img sr-a" alt="">
@@ -389,10 +435,20 @@
   <header class="sr-top">
     <button class="sr-proj" type="button" aria-expanded="false" aria-controls="sr-projects"><span class="sr-pt"></span><span class="sr-ps"></span></button>
     <nav class="sr-levels" aria-label="Views"></nav>
-    <label class="sr-floor" hidden><span>Choose a floor</span><select></select></label>
+    <div class="sr-find" hidden role="group" aria-label="Find your home">
+      <span class="sf-k">Find your home</span>
+      <div class="sf-row sf-range" role="group" aria-label="Floor range"></div>
+      <label class="sf-av"><input type="checkbox"> Available only</label>
+      <span class="sf-count" aria-live="polite"></span>
+    </div>
+    <button class="sr-list" type="button" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></svg><span>Shortlist</span><b>0</b></button>
+    <div class="sr-floor" hidden><span>Choose a floor</span><button class="sr-step" type="button" data-d="-1" aria-label="Floor below">&#8595;</button><select aria-label="Choose a floor"></select><button class="sr-step" type="button" data-d="1" aria-label="Floor above">&#8593;</button><svg class="sr-loc" aria-hidden="true"></svg></div>
     <div class="sr-acts">
+      <a class="sr-wa" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c.5 1 1.3 1.8 2.3 2.3l.6-.5c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.4.7-.6.3-1.4.5-2.3.2a8 8 0 0 1-4.6-4.6c-.3-.9-.1-1.7.2-2.3z" fill="currentColor"/></svg><span>WhatsApp</span></a>
       <button class="sr-book" type="button">Discuss my project</button>
+      <button class="snd sr-snd" type="button" aria-pressed="true" aria-label="Mute sounds"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path class="snd-w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="snd-x" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       <button class="sr-x" type="button" aria-label="Close the showroom">&times;</button>
+      <a class="sr-powered" href="https://storeyspaces.vercel.app/" target="_blank" rel="noopener">Powered by Storey<i>.</i></a>
     </div>
   </header>
   <p class="sr-hint" aria-live="polite"></p>

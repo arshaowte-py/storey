@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample developer website with Storey embedded</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+  :root { --green: #2f5d50; --ink: #1d2320; --muted: #5d6662; --line: #e3e6e1; --bg: #f7f6f2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: inherit; }
+  .note { background: #1d2320; color: #e9ece8; font-size: 13px; text-align: center; padding: 9px 16px; }
+  .note b { color: #d9b46a; font-weight: 600; }
+  .note a { color: #d9b46a; }
+  header { position: sticky; top: 0; z-index: 5; background: rgba(247, 246, 242, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 28px; }
+  .logo { font: 700 20px/1 Georgia, serif; letter-spacing: .02em; text-decoration: none; }
+  .logo span { color: var(--green); }
+  nav { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
+  nav a { text-decoration: none; color: var(--muted); }
+  .cta { border: 0; border-radius: 6px; padding: 11px 18px; background: var(--green); color: #fff; font: 600 14px/1 inherit; cursor: pointer; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .hero { padding: 64px 0 40px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: end; }
+  .crumb { font-size: 13px; color: var(--muted); }
+  h1 { font: 400 clamp(36px, 5vw, 58px)/1.05 Georgia, serif; margin: 10px 0 16px; }
+  .lede { color: var(--muted); max-width: 520px; margin: 0; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .facts div { background: #fff; padding: 16px 18px; }
+  .facts small { display: block; color: var(--muted); font-size: 12px; }
+  .facts b { font-weight: 600; }
+  section { padding: 40px 0; }
+  h2 { font: 400 32px/1.15 Georgia, serif; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 22px; max-width: 640px; }
+  .amen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; list-style: none; padding: 0; margin: 0; }
+  .amen li { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px; font-size: 15px; }
+  .enq { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px; display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .how { margin-top: 16px; background: #1d2320; color: #e9ece8; border-radius: 12px; padding: 24px 26px; }
+  .how h3 { margin: 0 0 6px; font: 400 22px/1.2 Georgia, serif; color: #fff; }
+  .how p { margin: 0 0 14px; color: #b9c0bc; font-size: 14px; }
+  .how pre { margin: 0; overflow-x: auto; background: #111513; border-radius: 8px; padding: 14px 16px; font: 13px/1.6 ui-monospace, Menlo, monospace; color: #d8e2dc; }
+  .log { font: 12px/1.5 ui-monospace, Menlo, monospace; color: var(--muted); margin-top: 10px; min-height: 18px; }
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 800px) {
+    nav { display: none; } .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 36px; }
+    .amen { grid-template-columns: 1fr 1fr; } .bar { gap: 12px; } .cta { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+  <p class="note"><b>Sample developer website.</b> Kestrel Homes is made up. This page shows how a Storey 3D experience fits into a developer’s existing site. <a href="../../">Back to Storey</a></p>
+
+  <header>
+    <div class="bar">
+      <a class="logo" href="#">Kestrel<span>Homes</span></a>
+      <nav><a href="#">Projects</a><a href="#">About</a><a href="#">Contact</a></nav>
+      <!-- Storey, as a button: opens the explorer full screen -->
+      <button class="cta" data-storey data-mode="button" data-project="concept-01" data-client="kestrel-sample" data-accent="#2f5d50">Explore in 3D</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <p class="crumb">Projects / Pune / Twin Towers</p>
+        <h1>Twin Towers, Pune</h1>
+        <p class="lede">Two 23-storey towers with one home per floor and a landscaped podium. Explore every floor and step inside the rooms before you visit.</p>
+      </div>
+      <div class="facts">
+        <div><small>Homes</small><b>4 BHK</b></div>
+        <div><small>Size</small><b>About 3,490 sq ft</b></div>
+        <div><small>Towers</small><b>2, with 23 floors each</b></div>
+        <div><small>Also</small><b>Deck, multipurpose room, private lift lobby</b></div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Explore the project in 3D</h2>
+      <p class="sub">Pick a floor on the tower, open the floor plan, and look around the rooms in 360°. Book a site visit when you’re ready.</p>
+      <!-- Storey, inline: this one line is all the developer's web team adds -->
+      <div data-storey data-project="concept-01" data-client="kestrel-sample" data-accent="#2f5d50"></div>
+      <p class="log" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h2>Amenities</h2>
+      <ul class="amen"><li>Podium garden</li><li>Pool deck</li><li>Private lift lobby</li><li>Clubhouse</li></ul>
+    </section>
+
+    <section>
+      <div class="enq">
+        <div><h2>Talk to our sales team</h2><p class="sub" style="margin:0">Their own enquiry form and phone number stay exactly as they are.</p></div>
+        <button class="cta" type="button">Enquire now</button>
+      </div>
+      <div class="how">
+        <h3>How this was added</h3>
+        <p>The developer’s website stays as it is. Their web team pastes one script and one line where the explorer should go. Enquiries from inside it reach their sales team, and their own analytics and Meta Pixel count them.</p>
+<pre>&lt;script src="https://storeyspaces.vercel.app/embed.js" async&gt;&lt;/script&gt;
+
+&lt;div data-storey data-project="their-project" data-accent="#2f5d50"&gt;&lt;/div&gt;
+
+&lt;!-- or as a button --&gt;
+&lt;button data-storey data-mode="button" data-project="their-project"&gt;Explore in 3D&lt;/button&gt;</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">© Kestrel Homes (sample). 3D experience powered by Storey.</footer>
+
+  <script src="../../embed.js" async></script>
+  <script>
+    // Shows the events the host page receives from the explorer (what their analytics would count)
+    document.addEventListener("storey", (e) => {
+      const d = e.detail, where = [d.tower && "Tower " + d.tower, d.floor && "Floor " + d.floor, d.room].filter(Boolean).join(", ");
+      document.querySelector(".log").textContent = "Your analytics would count: " + d.event.replace(/_/g, " ") + (where ? " (" + where + ")" : "");
+    });
+  </script>
+</body>
+</html>

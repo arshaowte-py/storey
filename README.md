@@ -24,3 +24,18 @@ Website for Storey: interactive property experiences for real estate developers.
 - `app/`: the sales dashboard
 - `privacy.html`: what the site records and how to ask for deletion
 - `renders/`: Blender renders as WebP, plus overlay data; `concept-01/film/buyer.mp4` is the phone film
+
+## Embedding on a client's website
+
+`embed.js` puts a project's explorer into any existing website. The client's web team adds:
+
+```html
+<script src="https://storeyspaces.vercel.app/embed.js" async></script>
+<div data-storey data-project="concept-01" data-client="their-brand" data-accent="#2f5d50"></div>
+<!-- or: <button data-storey data-mode="button" data-project="concept-01">Explore in 3D</button> -->
+```
+
+- `/embed?project=&client=&accent=&view=` is the explorer on its own: no Storey header or footer, client colour on the buttons, "Powered by Storey", "Book a site visit" opens the request sheet.
+- `/embed` is the only page other sites may frame (see `vercel.json`).
+- Enquiries go to `/api/lead` tagged with `extra.client`. Key moments are sent to the host page (no names or numbers) as a `storey` DOM event, to `dataLayer` and `gtag`, and enquiries to the Meta Pixel as `Lead` (site visits also as `Schedule`).
+- Sample: `/demo/kestrel/` is a made-up developer site showing both ways.
