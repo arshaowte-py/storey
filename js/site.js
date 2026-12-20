@@ -383,40 +383,38 @@ $$("img[data-photo]").forEach((img) => {
 $$("[data-open-concept]").forEach((b) => b.addEventListener("click", () => openExplorer(Number(b.dataset.openConcept), Number(b.dataset.view || 0))));
 $$("[data-demo]").forEach((b) => b.addEventListener("click", () => openExplorer(0, 0, { night: hNight })));
 
-/* ======================= What your buyer does: a short film from the Concept 01 model, then the booking sheet ======================= */
-const phone = $(".phone");
-if (phone) {
-  const film = $(".ph-film", phone), chip = $(".ph-chip", phone), bar = $(".ph-bar i", phone), steps = $$(".bsteps button");
-  // where each step starts in buyer.mp4 (seconds); step 4 is the booking sheet after the film ends
-  const STARTS = [0, 2.2, 4.6], SHEET_MS = 4200;
-  const CHIPS = ["Tower A · Floor 18 · Available", "4 BHK · about 3,490 sq ft", "Living room · step inside", "Saturday · 11 AM · Site visit booked"];
-  let step = -1, visible = false, sheetTimer = null;
-  const setStep = (k) => {
-    if (k === step) return; step = k;
-    phone.dataset.step = k;
-    steps.forEach((b, i) => b.setAttribute("aria-current", String(i === k)));
-    chip.classList.remove("in"); void chip.offsetWidth; chip.textContent = CHIPS[k]; chip.classList.add("in");
-  };
-  const tick = () => { if (!film.duration) return; bar.style.transform = `scaleX(${film.currentTime / film.duration})`; setStep(film.currentTime >= STARTS[2] ? 2 : film.currentTime >= STARTS[1] ? 1 : 0); };
-  const playFrom = (t) => {
-    clearTimeout(sheetTimer); phone.classList.remove("sheet");
-    if (!film.src) film.src = film.dataset.src;
-    film.currentTime = t; film.play().catch(() => {});
-  };
-  const showSheet = () => {
-    film.pause(); setStep(3); bar.style.transform = "scaleX(1)";
-    phone.classList.remove("sheet"); void phone.offsetWidth; phone.classList.add("sheet");
-    clearTimeout(sheetTimer); if (!reduce && visible) sheetTimer = setTimeout(() => playFrom(0), SHEET_MS);
-  };
-  film.addEventListener("timeupdate", tick);
-  film.addEventListener("ended", showSheet);
-  steps.forEach((b) => b.addEventListener("click", () => { const k = Number(b.dataset.s); k === 3 ? showSheet() : playFrom(STARTS[k]); }));
-  new IntersectionObserver((es) => {
-    visible = es[0].isIntersecting;
-    if (visible && !reduce && !phone.classList.contains("sheet")) playFrom(step > 0 && step < 3 ? film.currentTime : 0);
-    if (!visible) { film.pause(); clearTimeout(sheetTimer); }
-  }, { threshold: 0.35 }).observe(phone);
-  setStep(0);
+/* ======================= Fly-in: scroll scrubs a rendered camera move ======================= */
+const fly = $(".fly");
+if (fly) {
+  const cv = $(".fly-canvas", fly), cx = cv.getContext("2d"), caps = $$(".fly-cap", fly), rail = $$(".fly-rail li", fly);
+  const N = 144, portrait = () => innerWidth / innerHeight < 0.9;
+  let set = portrait() ? "p" : "w", imgs = [], cur = -1, ticking = false, started = false;
+  const src = (i) => `renders/concept-01/fly/${set}/${String(i + 1).padStart(3, "0")}.webp`;
+  const load = (i) => { if (imgs[i]) return; const im = new Image(); im.decoding = "async"; im.src = src(i); im.onload = () => { if (Math.abs(i - cur) < 3 || cur < 0) draw(true); }; imgs[i] = im; };
+  // first frame now; when the section is near, every 6th frame, then the rest
+  const startLoading = () => { if (started) return; started = true; for (let i = 0; i < N; i += 6) load(i); setTimeout(() => { for (let i = 0; i < N; i++) load(i); }, 700); };
+  load(0);
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientHeight * d); cur = -1; draw(); };
+  const nearest = (k) => { for (let d = 0; d < N; d++) for (const j of [k - d, k + d]) if (imgs[j]?.complete && imgs[j].naturalWidth) return imgs[j]; return null; };
+  const progress = () => { const r = fly.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
+  function draw(force) {
+    ticking = false;
+    const p = reduce ? 1 : progress(), k = Math.round(p * (N - 1));
+    if (k !== cur || force) {
+      const im = nearest(k);
+      if (im) { cur = k; const s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; cx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h); }
+    }
+    caps.forEach((c) => c.classList.toggle("on", p >= Number(c.dataset.from) && p < Number(c.dataset.to)));
+    const step = p < 0.2 ? -1 : p < 0.38 ? 0 : p < 0.68 ? 1 : p < 0.92 ? 2 : 3;
+    rail.forEach((li, i) => { li.classList.toggle("on", i === step); li.classList.toggle("done", i < step); });
+  }
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => draw()); } };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", () => { const s2 = portrait() ? "p" : "w"; if (s2 !== set) { set = s2; imgs = []; started = false; load(0); startLoading(); } size(); });
+  new IntersectionObserver((es) => es[0].isIntersecting && startLoading(), { rootMargin: "120% 0px" }).observe(fly);
+  if (reduce) { fly.classList.add("fly-static"); load(N - 1); }
+  $("[data-try]", fly).addEventListener("click", () => openExplorer(0, 1));
+  size();
 }
 
 /* ======================= Mobile menu ======================= */
@@ -807,6 +805,19 @@ if (tiers && tdots) {
   const markT = () => { const w = tiers.firstElementChild.offsetWidth + 12; const k = Math.round(tiers.scrollLeft / w); $$("i", tdots).forEach((d, i) => d.classList.toggle("on", i === k)); };
   tiers.addEventListener("scroll", markT, { passive: true }); markT();
 }
+
+// "I'm interested in" chips keep the package field in step
+const pkgSel = $(".talk-form select[name=package]");
+const syncWant = () => $$(".want [data-want]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.want === pkgSel.value)));
+$$(".want [data-want]").forEach((b) => b.addEventListener("click", () => { pkgSel.value = b.dataset.want; syncWant(); }));
+pkgSel?.addEventListener("change", syncWant);
+$$("[data-package]").forEach((b) => b.addEventListener("click", () => setTimeout(syncWant, 0)));
+// Questions: five up front, the rest on request
+$(".qs-toggle")?.addEventListener("click", (e) => {
+  const more = $(".qs-more"), open = more.hidden; more.hidden = !open;
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+  e.currentTarget.textContent = open ? "Show fewer questions" : `Show all ${$$(".qs details").length} questions`;
+});
 
 /* ======================= Talk to us (Netlify Forms) ======================= */
 const form = $(".talk-form");

@@ -64,34 +64,24 @@
     </div>
   </section>
 
-  <!-- What your buyer does: a looping phone screen made from the real renders -->
-  <section id="buyer" class="buyer" aria-labelledby="buyer-h">
-    <div class="wrap buyer-grid">
-      <div class="buyer-copy">
+  <!-- Fly-in: scrolling drives the camera from the city into a Twin towers home (frames rendered in Blender) -->
+  <section id="buyer" class="fly" aria-labelledby="fly-h">
+    <div class="fly-pin">
+      <canvas class="fly-canvas" role="img" aria-label="The camera moves in on Tower A at dusk, floor 18 lights up, the roof lifts to show the floor plan, and the view moves into the living room."></canvas>
+      <div class="fly-shade" aria-hidden="true"></div>
+      <div class="fly-cap" data-from="0" data-to="0.16">
         <p class="sec-k">Showcase better</p>
-        <h2 id="buyer-h">What your buyer does.</h2>
-        <ol class="bsteps">
-          <li><button type="button" data-s="0"><b>Pick a floor</b><span>Size and availability on tap</span></button></li>
-          <li><button type="button" data-s="1"><b>See the layout</b><span>The roof lifts, room by room</span></button></li>
-          <li><button type="button" data-s="2"><b>Step inside</b><span>Rooms in 360°, on any phone</span></button></li>
-          <li><button type="button" data-s="3"><b>Book a site visit</b><span>Your team gets what they explored</span></button></li>
-        </ol>
+        <h2 id="fly-h">What your buyer does.</h2>
+        <p class="fly-hint">Scroll to fly in</p>
       </div>
-      <div class="phone" aria-hidden="true" data-step="0">
-        <div class="ph-screen">
-          <video class="ph-film" muted playsinline preload="none" poster="renders/concept-01/film/poster.webp" data-src="renders/concept-01/film/buyer.mp4"></video>
-          <span class="ph-chip">Tower A · Floor 18 · Available</span>
-          <div class="ph-sheet">
-            <b>Book a site visit</b><small>Tower A · Floor 18 · Home A-1801</small>
-            <div class="ph-days"><span>Fri</span><span class="on">Sat</span><span>Sun</span></div>
-            <div class="ph-days"><span>10 AM</span><span class="on">11 AM</span><span>4 PM</span></div>
-            <span class="ph-btn"><i>Book visit</i><i>Visit booked</i></span>
-            <span class="ph-done">Saturday, 11 AM. Your sales team has it, with what you explored.</span>
-          </div>
-          <div class="ph-top"><span>Twin towers</span><i></i></div>
-        </div>
-        <div class="ph-bar"><i></i></div>
+      <div class="fly-cap" data-from="0.2" data-to="0.33"><p class="fly-n">01</p><h3>Pick a floor</h3><p>Floor 18 lights up with its size and availability.</p></div>
+      <div class="fly-cap" data-from="0.38" data-to="0.62"><p class="fly-n">02</p><h3>See the layout</h3><p>The roof lifts. Every room, from above.</p></div>
+      <div class="fly-cap" data-from="0.68" data-to="0.88"><p class="fly-n">03</p><h3>Step inside</h3><p>Rooms in 360°, on any phone.</p></div>
+      <div class="fly-cap fly-end" data-from="0.92" data-to="1.01">
+        <p class="fly-n">04</p><h3>Book a site visit</h3><p>Your sales team gets the request, with everything the buyer explored.</p>
+        <div class="fly-acts"><button class="btn btn-brass" type="button" data-try>Try it yourself</button><a class="btn btn-ghost" href="#talk" data-package="Not sure yet" data-note="I’d like a demo call.">Book a demo call</a></div>
       </div>
+      <ol class="fly-rail" aria-hidden="true"><li>Pick a floor</li><li>See the layout</li><li>Step inside</li><li>Book a visit</li></ol>
     </div>
   </section>
 
@@ -236,61 +226,19 @@
     </div>
   </section>
 
-  <!-- Questions -->
-  <section id="faq" class="faq">
-    <div class="wrap faq-grid">
-      <h2>Questions developers ask.</h2>
-      <div class="qs">
-        <details>
-          <summary>Do buyers need an app?</summary>
-          <p>No. Share a link on WhatsApp. It opens in their browser.</p>
-        </details>
-        <details>
-          <summary>What should we send?</summary>
-          <p>One image for a pilot. For a full model, start with your plans and finishes.</p>
-        </details>
-        <details>
-          <summary>How does availability work?</summary>
-          <p>Your team updates its sheet. The site shows which homes are available. If an update is late, buyers are asked to check with sales.</p>
-        </details>
-        <details>
-          <summary>Where do enquiries go?</summary>
-          <p>Choose WhatsApp, email or a supported sales system when we plan the project. Each enquiry names the home the buyer chose.</p>
-        </details>
-        <details>
-          <summary>How long will it take?</summary>
-          <p>We’ll confirm the timeline with your quote.</p>
-        </details>
-        <details>
-          <summary>What affects the quote?</summary>
-          <p>The number of buildings, layouts and features you need.</p>
-        </details>
-        <details>
-          <summary>Can we test it on our sales team’s phones?</summary>
-          <p>Yes. You get a private link to try on your team’s phones before anything goes live.</p>
-        </details>
-        <details>
-          <summary>What will we review after the pilot?</summary>
-          <p>How many people opened it, which homes they chose and the enquiries that came in, where tracking is available.</p>
-        </details>
-        <details>
-          <summary>Who handles changes after launch?</summary>
-          <p>Support and changes after launch are agreed in your quote.</p>
-        </details>
-        <details>
-          <summary>Are these projects for sale?</summary>
-          <p>No. All five are original Storey concepts with sample availability.</p>
-        </details>
-      </div>
-    </div>
-  </section>
 
   <!-- Talk to us -->
   <section id="talk" class="talk">
     <div class="wrap talk-grid">
       <div class="talk-copy">
+        <p class="sec-k">Talk to us</p>
         <h2>Tell us about your project.</h2>
-        <p>We’ll contact you to discuss your project and prepare a quote.</p>
+        <p>Share a few details. We’ll call you, show what your project could look like, and prepare a quote.</p>
+        <ol class="next-steps">
+          <li><b>We call you</b><span>A short call to understand the project and your launch.</span></li>
+          <li><b>We show you a demo</b><span>On screen, using your plans or one of your images.</span></li>
+          <li><b>You get a quote</b><span>Priced on the size of your project. No commitment.</span></li>
+        </ol>
         <p class="talk-direct" hidden>Prefer to talk now? <a class="wa-link" href="#">Message us on WhatsApp</a><span class="mail-sep">, or write to </span><a class="mail-link" href="#"></a></p>
       </div>
       <!-- Netlify needs to see this form at deploy time; the showroom's request sheet posts to it -->
@@ -298,6 +246,9 @@
       <form class="talk-form" name="talk" method="POST" data-netlify="true" netlify-honeypot="company-website" novalidate>
         <input type="hidden" name="form-name" value="talk">
         <input type="hidden" name="selection" value="">
+        <fieldset class="want"><legend>I’m interested in</legend>
+          <button type="button" data-want="Not sure yet" aria-pressed="true">A demo call</button><button type="button" data-want="Pilot" aria-pressed="false">Pilot</button><button type="button" data-want="Project" aria-pressed="false">Project</button><button type="button" data-want="Township" aria-pressed="false">Township</button>
+        </fieldset>
         <p class="hp"><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
         <p class="req-note">* Required fields</p>
         <div class="row3">
@@ -329,6 +280,58 @@
         <p class="form-fine">By sending, you agree that Storey can contact you about your project. See the <a href="privacy.html">privacy note</a>.</p>
         <p class="form-status" role="status"></p>
       </form>
+    </div>
+  </section>
+
+  <!-- Questions -->
+  <section id="faq" class="faq">
+    <div class="wrap faq-grid">
+      <h2>Questions developers ask.</h2>
+      <div class="qs">
+        <details>
+          <summary>Do buyers need an app?</summary>
+          <p>No. Share a link on WhatsApp. It opens in their browser.</p>
+        </details>
+        <details>
+          <summary>What should we send?</summary>
+          <p>One image for a pilot. For a full model, start with your plans and finishes.</p>
+        </details>
+        <details>
+          <summary>How does availability work?</summary>
+          <p>Your team updates its sheet. The site shows which homes are available. If an update is late, buyers are asked to check with sales.</p>
+        </details>
+        <details>
+          <summary>Where do enquiries go?</summary>
+          <p>Choose WhatsApp, email or a supported sales system when we plan the project. Each enquiry names the home the buyer chose.</p>
+        </details>
+        <details>
+          <summary>How long will it take?</summary>
+          <p>We’ll confirm the timeline with your quote.</p>
+        </details>
+        <div class="qs-more" hidden>
+        <details>
+          <summary>What affects the quote?</summary>
+          <p>The number of buildings, layouts and features you need.</p>
+        </details>
+        <details>
+          <summary>Can we test it on our sales team’s phones?</summary>
+          <p>Yes. You get a private link to try on your team’s phones before anything goes live.</p>
+        </details>
+        <details>
+          <summary>What will we review after the pilot?</summary>
+          <p>How many people opened it, which homes they chose and the enquiries that came in, where tracking is available.</p>
+        </details>
+        <details>
+          <summary>Who handles changes after launch?</summary>
+          <p>Support and changes after launch are agreed in your quote.</p>
+        </details>
+        <details>
+          <summary>Are these projects for sale?</summary>
+          <p>No. All five are original Storey concepts with sample availability.</p>
+        </details>
+        </div>
+        <button class="link-btn qs-toggle" type="button" aria-expanded="false">Show all 10 questions</button>
+      </div>
     </div>
   </section>
 </main>
