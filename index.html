@@ -209,13 +209,120 @@
       <h2 id="cmp-h">Brochure to experience.</h2>
       <p>Storey doesn’t replace your sales team or the site visit. It gives both more to work with.</p>
     </div>
-    <div class="cmp" role="table" aria-label="Traditional property journey compared with Storey">
-      <div class="cmp-row cmp-h" role="row"><span role="columnheader">Usually</span><span role="columnheader">With Storey</span></div>
-      <div class="cmp-row" role="row"><span role="cell">Static brochures and floor plans</span><span role="cell">Buyers explore the project, floors and homes themselves</span></div>
-      <div class="cmp-row" role="row"><span role="cell">Sales teams explain every layout</span><span role="cell">Layouts, sizes and rooms in 360° answer the basics first</span></div>
-      <div class="cmp-row" role="row"><span role="cell">Little idea what a buyer liked</span><span role="cell">Each enquiry shows what they explored and asked for</span></div>
-      <div class="cmp-row" role="row"><span role="cell">Enquiries scattered across calls and chats</span><span role="cell">One lead view with status, owner and next step</span></div>
-      <div class="cmp-row" role="row"><span role="cell">Visits before buyers know what they want</span><span role="cell">Buyers can arrive with a shortlist</span></div>
+    <div class="cmp-car" data-cmp aria-roledescription="carousel" aria-label="Brochure to experience, five comparisons">
+      <div class="cmp-bar">
+        <div class="cmp-tabs" role="tablist" aria-label="Topics">
+          <button type="button" role="tab" id="cmp-t1" aria-controls="cmp-p1" aria-selected="true">Exploring</button>
+          <button type="button" role="tab" id="cmp-t2" aria-controls="cmp-p2" aria-selected="false" tabindex="-1">Layouts</button>
+          <button type="button" role="tab" id="cmp-t3" aria-controls="cmp-p3" aria-selected="false" tabindex="-1">Buyer interest</button>
+          <button type="button" role="tab" id="cmp-t4" aria-controls="cmp-p4" aria-selected="false" tabindex="-1">Leads</button>
+          <button type="button" role="tab" id="cmp-t5" aria-controls="cmp-p5" aria-selected="false" tabindex="-1">Site visits</button>
+        </div>
+        <div class="cmp-nav">
+          <button type="button" class="cmp-prev" aria-label="Previous comparison">&#9664;</button>
+          <span class="cmp-count" aria-live="polite"><b>1</b> / 5</span>
+          <button type="button" class="cmp-next" aria-label="Next comparison">&#9654;</button>
+        </div>
+      </div>
+      <div class="cmp-track" tabindex="0" aria-label="Comparisons. Use left and right arrow keys to move between them.">
+
+        <div class="cmp-slide" role="tabpanel" id="cmp-p1" aria-labelledby="cmp-t1">
+          <div class="cmp-frame">
+            <div class="cmp-old cmp-pdf" aria-hidden="true">
+              <div class="pdf-bar"><i></i><i></i><i></i><span>Project_Brochure_v7.pdf &middot; 42 pages</span></div>
+              <div class="pdf-body"><div class="pdf-page pdf-back"></div><div class="pdf-page"><div class="pdf-img"></div><b class="pdf-ln w60"></b><b class="pdf-ln w90"></b><b class="pdf-ln w80"></b><b class="pdf-ln w40"></b></div></div>
+            </div>
+            <div class="cmp-new cmp-img" aria-hidden="true">
+              <img src="renders/concept-01/stills/floor18_glow.webp" alt="" loading="lazy" decoding="async">
+              <span class="chip chip-br"><i class="dot"></i>Tower A &middot; Floor 12 &middot; Available</span>
+            </div>
+            <span class="cmp-lab l">Usually</span><span class="cmp-lab r">With Storey</span>
+            <div class="cmp-div"><button type="button" class="cmp-handle" role="slider" aria-label="Compare Usually and With Storey" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div>
+          </div>
+          <div class="cmp-cap"><p class="u"><span>Usually</span>Static brochures and floor plans</p><p class="s"><span>With Storey</span>Buyers explore the project, floors and homes themselves</p></div>
+        </div>
+
+        <div class="cmp-slide" role="tabpanel" id="cmp-p2" aria-labelledby="cmp-t2">
+          <div class="cmp-frame">
+            <div class="cmp-old cmp-plan" aria-hidden="true">
+              <svg viewBox="0 0 400 240" preserveAspectRatio="xMinYMid meet" fill="none" stroke="#8b8883" stroke-width="1.2">
+                <rect x="20" y="20" width="360" height="200"/><path d="M20 120H150M150 20V120M150 150V220M150 120H250M250 20V120M250 120V220M250 170H380M330 20V120M330 120H380"/>
+                <path d="M60 120a18 18 0 0 1 18 18M200 120a18 18 0 0 0 18 -18M150 70a18 18 0 0 1 -18 18M250 180a18 18 0 0 1 18 18" stroke-width=".8"/>
+                <path d="M60 20h40M190 220h40M300 220h40M380 60v40" stroke="#e8e5de" stroke-width="3"/>
+                <path d="M72 40h50v22H72zM284 36h30v40h-30zM170 190h60v20h-60z" stroke-width=".7"/>
+              </svg>
+              <span class="plan-note">Type B &middot; Not to scale</span>
+            </div>
+            <div class="cmp-new cmp-img" aria-hidden="true">
+              <img src="renders/concept-01/stills/plan_above.webp" alt="" loading="lazy" decoding="async">
+              <span class="chip chip-tr"><i class="dot"></i>360&deg; view</span>
+              <div class="rooms"><span><b>Living room</b>820 sq ft</span><span><b>Main bedroom</b>300 sq ft</span></div>
+            </div>
+            <span class="cmp-lab l">Usually</span><span class="cmp-lab r">With Storey</span>
+            <div class="cmp-div"><button type="button" class="cmp-handle" role="slider" aria-label="Compare Usually and With Storey" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div>
+          </div>
+          <div class="cmp-cap"><p class="u"><span>Usually</span>Sales teams explain every layout</p><p class="s"><span>With Storey</span>Layouts, sizes and rooms in 360&deg; answer the basics first</p></div>
+        </div>
+
+        <div class="cmp-slide" role="tabpanel" id="cmp-p3" aria-labelledby="cmp-t3">
+          <div class="cmp-frame">
+            <div class="cmp-old cmp-sheet" aria-hidden="true">
+              <div class="sheet"><div class="sh-h"><span>Buyer</span><span>Notes</span></div>
+                <div class="sh-r"><span>Buyer 1</span><span>Interested? &mdash;</span></div>
+                <div class="sh-r"><span></span><span>Budget? &mdash;</span></div>
+                <div class="sh-r"><span></span><span>Liked? &mdash;</span></div>
+                <div class="sh-r"><span>Buyer 2</span><span>Interested? &mdash;</span></div>
+                <div class="sh-r"><span></span><span></span></div></div>
+            </div>
+            <div class="cmp-new cmp-img cmp-dim" aria-hidden="true">
+              <img src="renders/concept-01/stills/living_view.webp" alt="" loading="lazy" decoding="async">
+              <div class="buyer"><small>Sample buyer</small><dl><div><dt>Viewed</dt><dd>Tower A &middot; Floor 12</dd></div><div><dt>Rooms seen</dt><dd>Living, Master</dd></div><div><dt>Asked for</dt><dd>Site visit</dd></div></dl></div>
+            </div>
+            <span class="cmp-lab l">Usually</span><span class="cmp-lab r">With Storey</span>
+            <div class="cmp-div"><button type="button" class="cmp-handle" role="slider" aria-label="Compare Usually and With Storey" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div>
+          </div>
+          <div class="cmp-cap"><p class="u"><span>Usually</span>Little idea what a buyer liked</p><p class="s"><span>With Storey</span>Each enquiry shows what they explored and asked for</p></div>
+        </div>
+
+        <div class="cmp-slide" role="tabpanel" id="cmp-p4" aria-labelledby="cmp-t4">
+          <div class="cmp-frame">
+            <div class="cmp-old cmp-mess" aria-hidden="true">
+              <div class="m-call"><b>Missed call &middot; 3</b><span>Call back?</span></div>
+              <div class="m-chat"><p>Is 12th floor available?</p><p class="me">Send brochure pls</p></div>
+              <div class="m-mail"><small>Inbox</small><b>Re: Fwd: Brochure and plans</b></div>
+            </div>
+            <div class="cmp-new cmp-panel" aria-hidden="true">
+              <div class="leadbox"><small class="samp">Sample data</small>
+                <table><thead><tr><th>Buyer</th><th>Interest</th><th>Status</th><th class="c-own">Owner</th><th>Next step</th></tr></thead><tbody>
+                  <tr><td>Neha Sharma</td><td>Tower A &middot; Floor 12</td><td><em>Follow-up</em></td><td class="c-own">Priya Nair</td><td>Call to confirm visit</td></tr>
+                  <tr><td>Sample buyer 2</td><td>Tower B &middot; Floor 9</td><td><em>Contacted</em></td><td class="c-own">Rohit Kale</td><td>Send 360&deg; link</td></tr>
+                  <tr><td>Sample buyer 3</td><td>Tower A &middot; Floor 17</td><td><em>Visit set</em></td><td class="c-own">Anjali Mehta</td><td>Prepare shortlist</td></tr>
+                </tbody></table></div>
+            </div>
+            <span class="cmp-lab l">Usually</span><span class="cmp-lab r">With Storey</span>
+            <div class="cmp-div"><button type="button" class="cmp-handle" role="slider" aria-label="Compare Usually and With Storey" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div>
+          </div>
+          <div class="cmp-cap"><p class="u"><span>Usually</span>Enquiries scattered across calls and chats</p><p class="s"><span>With Storey</span>One lead view with status, owner and next step</p></div>
+        </div>
+
+        <div class="cmp-slide" role="tabpanel" id="cmp-p5" aria-labelledby="cmp-t5">
+          <div class="cmp-frame">
+            <div class="cmp-old cmp-slip" aria-hidden="true">
+              <div class="slip"><b>Site visit &middot; Sat 11 am</b><span>Requirement: 3 or 4 BHK?</span><span>Budget: TBD</span><i class="ln"></i><i class="ln"></i></div>
+            </div>
+            <div class="cmp-new cmp-img cmp-dim" aria-hidden="true">
+              <img src="renders/concept-01/stills/towers_dusk.webp" alt="" loading="lazy" decoding="async">
+              <div class="short"><h4><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="#d9b46a"/></svg>Shortlist &middot; 3 homes</h4>
+                <ul><li>Tower A &middot; Floor 12</li><li>Tower A &middot; Floor 17</li><li>Tower B &middot; Floor 9</li></ul>
+                <span class="btn-fake">Book a site visit</span></div>
+            </div>
+            <span class="cmp-lab l">Usually</span><span class="cmp-lab r">With Storey</span>
+            <div class="cmp-div"><button type="button" class="cmp-handle" role="slider" aria-label="Compare Usually and With Storey" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div>
+          </div>
+          <div class="cmp-cap"><p class="u"><span>Usually</span>Visits before buyers know what they want</p><p class="s"><span>With Storey</span>Buyers can arrive with a shortlist</p></div>
+        </div>
+
+      </div>
     </div>
   </div>
 </section>
@@ -516,5 +623,6 @@
 </dialog>
 
 <script type="module" src="js/site.js"></script>
+<script type="module" src="js/compare.js"></script>
 </body>
 </html>
