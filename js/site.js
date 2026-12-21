@@ -536,6 +536,9 @@ function loadProject(i, k = 0, opts = {}) {
 sLevels.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showView(Number(b.dataset.k), e); });
 
 // Leave with a zoom toward where they clicked, arrive with a soft settle
+function drawItems(items) {
+  sSvg.innerHTML = items.map((it) => `<polygon class="${it.status || "none"}" data-id="${it.id}" tabindex="0" role="button" aria-label="${it.kicker ? it.kicker + ", " : ""}${it.label}" points="${it.poly.map(([x, y]) => `${x},${y}`).join(" ")}"/>`).join("");
+}
 async function showView(k, ev, instant) {
   if (ev) play("pick");
   if (!instant && !reduce) {
@@ -551,6 +554,7 @@ async function showView(k, ev, instant) {
   $$("button", sLevels).forEach((b, j) => b.setAttribute("aria-current", String(j === k)));
   sCard.hidden = true; sCard.classList.remove("pinned"); selected = null; overlayData = null; unitSel = null; sSvg.classList.remove("show-status"); $(".sr-find").hidden = true; sSvg.classList.remove("filtering");
   sSvg.innerHTML = ""; sSpots.innerHTML = "";
+  orbitReset();
   const loaded = new Promise((res) => { sA.onload = res; sA.addEventListener("error", res, { once: true }); setTimeout(res, 8000); });
   const slow = setTimeout(() => sr.classList.add("loading"), 200);
   loaded.then(() => { clearTimeout(slow); sr.classList.remove("loading"); });
@@ -560,7 +564,7 @@ async function showView(k, ev, instant) {
   setTod(tod);
   await loaded;
   layoutArt();
-  if (innerWidth <= 640 && !sessionStorage.getItem("storey.cue") && art.offsetWidth > stage.clientWidth * 1.3) {
+  if (innerWidth <= 640 && !(concept.id === "concept-01" && v.overlay) && !sessionStorage.getItem("storey.cue") && art.offsetWidth > stage.clientWidth * 1.3) {
     try { sessionStorage.setItem("storey.cue", "1"); } catch {}
     const cue = document.createElement("span"); cue.className = "sr-cue"; cue.textContent = "Swipe to look across"; sr.append(cue); setTimeout(() => cue.remove(), 3400);
   }
@@ -579,11 +583,12 @@ async function showView(k, ev, instant) {
       overlayData = await OVERLAYS[v.overlay]();
       if (concept.views[viewIdx] !== v) return;
       sSvg.classList.toggle("show-status", !!overlayData.statusVisible);
-      sSvg.innerHTML = overlayData.items.map((it) => `<polygon class="${it.status || "none"}" data-id="${it.id}" tabindex="0" role="button" aria-label="${it.kicker ? it.kicker + ", " : ""}${it.label}" points="${it.poly.map(([x, y]) => `${x},${y}`).join(" ")}"/>`).join("");
+      drawItems(overlayData.items);
       const first = pendingSel || picked?.id;
       if (first) select(first, true);
       pendingSel = null;
       renderFind();
+      if (v.overlay === "c01floors") orbitInit(v);
     } catch { sHint.textContent = "This view is still rendering."; }
   }
   if (concept.id === "concept-01" && k === 1) {
@@ -597,6 +602,74 @@ async function showView(k, ev, instant) {
     d.pins.forEach((z, n) => addPin(z.x, z.y, n + 1, z.name + (z.seats ? `, ${z.seats} seats` : z.sqft ? `, about ${fmt(z.sqft)} sq ft` : ""), link[z.id] || null));
   }
 }
+/* Twin towers: turn around the towers (24 camera angles, floor polygons re-projected per angle) */
+const sTurn = $(".sr-turn");
+let orbit = null, orbPos = 0, orbSeq = 0, orbHero = "", orbDepth0 = null;
+const orbSrc = (i) => `renders/concept-01/orbit/${pad(i)}.webp`;
+const orbPre = {};
+function orbPreload(src) { if (src && !orbPre[src]) { const im = new Image(); im.src = src; orbPre[src] = im; } return orbPre[src]; }
+function orbitReset() {
+  orbit = null; orbPos = 0; orbSeq++; sr.classList.remove("turn-on", "orbiting", "turning"); sTurn.hidden = true;
+}
+async function orbitInit(v) {
+  try {
+    const d = await json(R("concept-01", "orbit.json"));
+    if (concept.views[viewIdx] !== v || !overlayData) return;
+    orbit = d.angles; orbHero = sA.getAttribute("src") || "";
+    orbDepth0 = Object.fromEntries(Object.entries(orbit[0].towers).map(([t, o]) => [t, o.depth]));
+    overlayData.items.forEach((it) => { it.heroPoly = it.poly; });
+    sr.classList.add("turn-on"); sTurn.hidden = false;
+    orbPreload(orbSrc(1)); orbPreload(orbSrc(orbit.length - 1));
+  } catch { orbit = null; }
+}
+function orbitDraw() {
+  const items = overlayData.items;
+  if (orbPos === 0) items.forEach((it) => { it.poly = it.heroPoly; });
+  else {
+    const a = orbit[orbPos];
+    for (const [t, o] of Object.entries(a.towers)) for (const f of o.floors) { const it = items.find((x) => x.id === `${t}-${f.floor}`); if (it) it.poly = f.poly; }
+  }
+  const depth = orbPos === 0 ? orbDepth0 : Object.fromEntries(Object.entries(orbit[orbPos].towers).map(([t, o]) => [t, o.depth]));
+  const rank = (it) => -(depth[it.id.split("-")[0]] ?? 0); // farther tower first, nearer tower on top
+  drawItems(items.slice().sort((p, q) => rank(p) - rank(q) || items.indexOf(p) - items.indexOf(q)));
+  $$("polygon", sSvg).forEach((p) => p.classList.toggle("sel", !!selected && p.dataset.id === selected.id));
+  if (selected && !sCard.hidden) { const [x, y] = polyPoint(selected); placeCard(x, y); }
+  applyFind();
+}
+async function orbitGo(d) {
+  if (!orbit) return;
+  const n = orbit.length, seq = ++orbSeq;
+  orbPos = (orbPos + d + n) % n;
+  sTurn.classList.add("used");
+  const pos = orbPos, src = pos === 0 ? orbHero : orbSrc(pos);
+  const im = orbPreload(src);
+  [1, 2].forEach((k) => { orbPreload(orbSrc((pos + d * k + n) % n)); });
+  try { if (im && !im.complete) await new Promise((res) => { im.addEventListener("load", res, { once: true }); im.addEventListener("error", res, { once: true }); }); } catch {}
+  if (seq !== orbSeq || !orbit) return;
+  sA.removeAttribute("srcset"); sA.src = src;
+  sr.classList.toggle("orbiting", pos !== 0);
+  if (pos === 0) setTod(tod);
+  orbitDraw();
+}
+sTurn.addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) { play("pick"); orbitGo(Number(b.dataset.t)); } });
+(() => {
+  let sx = null, id = null, moved = false;
+  stage.addEventListener("pointerdown", (e) => { if (!orbit || (e.pointerType === "mouse" && e.button !== 0)) return; sx = e.clientX; id = e.pointerId; moved = false; });
+  addEventListener("pointermove", (e) => {
+    if (sx === null || e.pointerId !== id || !orbit) return;
+    const dx = e.clientX - sx;
+    if (Math.abs(dx) > 8) { moved = true; sr.classList.add("turning"); }
+    if (Math.abs(dx) >= 40) { sx = e.clientX; orbitGo(dx > 0 ? -1 : 1); }
+  });
+  const end = (e) => { if (e.pointerId !== id) return; sx = null; sr.classList.remove("turning"); if (moved) setTimeout(() => { moved = false; }, 0); };
+  addEventListener("pointerup", end); addEventListener("pointercancel", end);
+  stage.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+sr.addEventListener("keydown", (e) => {
+  if (!orbit || e.altKey || e.ctrlKey || e.metaKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  if (e.target.closest("input, select, textarea")) return;
+  e.preventDefault(); orbitGo(e.key === "ArrowRight" ? 1 : -1);
+});
 /* "Choose a floor": towers by tower and floor, the villa by storey, the workspace by floor */
 const floorPick = {};
 async function renderFloorPicker(k, v) {
