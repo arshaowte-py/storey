@@ -109,6 +109,13 @@ export function track(type, ctx = {}) {
   // Inside a client's page, tell the host which moment happened (never names or numbers) so their own analytics and ad pixel can count it
   if (typeof window !== "undefined" && window.parent !== window && type !== "inventory_updated")
     try { window.parent.postMessage({ source: "storey", event: type, data: { project: ctx.project || "", tower: ctx.tower || "", floor: ctx.floor || "", room: ctx.room || "" } }, "*"); } catch {}
+  // Google Analytics, only when js/analytics.js has loaded it (no names or numbers)
+  if (typeof window !== "undefined" && window.gtag && type !== "inventory_updated") {
+    const data = { project: ctx.project || "" };
+    if (ctx.floor) data.floor = ctx.floor;
+    if (ctx.unit) data.unit = ctx.unit;
+    try { window.gtag("event", type, data); } catch {}
+  }
   if (VA[type] && typeof window !== "undefined" && window.va) try { window.va("event", { name: VA[type], data: { project: ctx.project || "" } }); } catch {}
   return ev;
 }

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Storey developer dashboard (demo)</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="app.css">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app/app.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
-<body>
+<body data-clarity-mask="true">
 <aside class="nav">
-  <a class="brand" href="../">Storey<i aria-hidden="true">.</i></a>
+  <a class="brand" href="/">Storey<i aria-hidden="true">.</i></a>
   <p class="tenant">Storey demo developer</p>
   <nav aria-label="Dashboard">
     <a href="#overview" data-r="overview">Overview</a>
@@ -21,7 +21,7 @@
     <span class="soon">Analytics <i>Phase 2</i></span>
     <span class="soon">Settings <i>Phase 2</i></span>
   </nav>
-  <a class="nav-show" href="../">Open the showroom</a>
+  <a class="nav-show" href="/">Open the showroom</a>
 </aside>
 <main>
   <header class="top">
@@ -36,6 +36,10 @@
   <div id="view"></div>
 </main>
 <div class="tip" role="tooltip" hidden></div>
-<script type="module" src="app.js"></script>
+<script type="module" src="/app/app.js"></script>
+<script type="module">
+  import { initAnalytics } from "/js/analytics.js";
+  initAnalytics({ ga4: "G-7YVP3J948M", clarity: "" });   // same IDs as CONFIG in js/site.js
+</script>
 </body>
 </html>

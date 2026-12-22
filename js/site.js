@@ -1,7 +1,7 @@
 // Storey site. Plain ES modules, no build step. js/pano.js (the 360 viewer) loads only when a room is opened.
 
 // Fill these in before going live; the WhatsApp / email line under "Talk to us" stays hidden while they are empty.
-const CONFIG = { whatsapp: "917028154267", email: "arshaowte@gmail.com" };
+const CONFIG = { whatsapp: "917028154267", email: "arshaowte@gmail.com", ga4: "G-7YVP3J948M", clarity: "" };
 // Embed mode: the explorer alone, full-frame inside a client's own website (see embed.js and /embed).
 // ?project=concept-01&client=their-site&accent=2f5d50&view=0
 const EMB = (() => {
@@ -17,6 +17,7 @@ if (EMB) {
   if (EMB.accent) { document.documentElement.style.setProperty("--client", EMB.accent); document.documentElement.classList.add("embed-accent"); }
 }
 import { floorStatus, floorUnits, UNIT_POLYS, STATUS_LABEL, track, createLead, liveEvents, EVENT_LABEL, engagement, leadById, analytics, submitLead, leads } from "./data.js";
+import { initAnalytics } from "./analytics.js";
 import { play, setSound, soundOn, soundDefault, tapLater } from "./sound.js";
 const PROJ = { "concept-01": "twin-towers", "concept-02": "villa-enclave", "concept-03": "park-plots", "concept-04": "workspace", "concept-05": "township" };
 
@@ -255,12 +256,46 @@ const onScrollBar = () => bar.classList.toggle("solid", scrollY > innerHeight * 
 addEventListener("scroll", onScrollBar, { passive: true });
 onScrollBar();
 
+/* ======================= Turn-around helpers, shared by the hero and the explorer ======================= */
+const orbSrc = (i) => `renders/concept-01/orbit/${String(i).padStart(2, "0")}.webp`;
+const orbPre = {};
+function orbPreload(src) { if (src && !orbPre[src]) { const im = new Image(); im.src = src; orbPre[src] = im; } return orbPre[src]; }
+// Waits for one camera angle's picture, and fetches the next two in the direction of travel
+async function orbLoad(src, pos, d, n) {
+  const im = orbPreload(src);
+  [1, 2].forEach((k) => orbPreload(orbSrc((pos + d * k + n) % n)));
+  if (im && !im.complete) await new Promise((res) => { im.addEventListener("load", res, { once: true }); im.addEventListener("error", res, { once: true }); });
+}
+// Moves every floor outline to camera angle `pos`; returns the floors farthest tower first, so the nearer one is on top
+function orbLayout(items, angles, pos) {
+  items.forEach((it) => { it.heroPoly ||= it.poly; it.poly = it.heroPoly; });
+  if (pos) for (const [t, o] of Object.entries(angles[pos].towers)) for (const f of o.floors) { const it = items.find((x) => x.id === `${t}-${f.floor}`); if (it) it.poly = f.poly; }
+  const rank = (it) => -(angles[pos].towers[it.id.split("-")[0]]?.depth ?? 0);
+  return items.slice().sort((p, q) => rank(p) - rank(q) || items.indexOf(p) - items.indexOf(q));
+}
+// Horizontal drag on `el`: one step every 40px, and the click that ends a drag is swallowed
+function dragTurn(el, active, step, turning) {
+  let sx = null, id = null, moved = false;
+  el.addEventListener("pointerdown", (e) => { if (!active(e) || (e.pointerType === "mouse" && e.button !== 0)) return; sx = e.clientX; id = e.pointerId; moved = false; });
+  addEventListener("pointermove", (e) => {
+    if (sx === null || e.pointerId !== id) return;
+    const dx = e.clientX - sx;
+    if (Math.abs(dx) > 8) { moved = true; turning(true); }
+    if (Math.abs(dx) >= 40) { sx = e.clientX; step(dx > 0 ? -1 : 1); }
+  });
+  const end = (e) => { if (e.pointerId !== id) return; sx = null; turning(false); if (moved) setTimeout(() => { moved = false; }, 0); };
+  addEventListener("pointerup", end); addEventListener("pointercancel", end);
+  el.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
 /* ======================= Hero: live floor picker on Concept 01 ======================= */
 const hero = $(".hero");
-const hSvg = $(".hero-svg"), hCard = $(".hero-card");
-const TOUR = ["A-18", "B-9", "A-12", "B-21", "A-6", "B-15", "A-3"];
-let hItems = [], hOn = null, hTimer = null, hPinned = false, hNight = true, hHover = false, hMaxX = 0, hMinX = 1;
+const hSvg = $(".hero-svg"), hCard = $(".hero-card"), hHint = $(".hero-hint"), hRot = $(".hero-rot"), hTurn = $(".hero-turn");
+let hItems = [], hOn = null, hNight = true, hMaxX = 0, hMinX = 1, hMaxY = 0, hMinY = 1;
+let hAngles = null, hPos = 0, hSeq = 0, hAttract = null, hQuiet = reduce || !!EMB;
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
+const fine = matchMedia("(pointer: fine)").matches;
+hHint.querySelector("span").textContent = fine ? "Hover a floor" : "Tap a floor";
 
 function heroShow(id) {
   const it = hItems.find((x) => x.id === id);
@@ -275,26 +310,57 @@ function heroShow(id) {
   hCard.hidden = false;
   heroPlace();
 }
+function heroBounds() {
+  const pts = hItems.flatMap((it) => it.poly), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  hMinX = Math.min(...xs); hMaxX = Math.max(...xs); hMinY = Math.min(...ys); hMaxY = Math.max(...ys);
+}
 function heroPlace() {
   if (!hOn) return;
   const r = hSvg.getBoundingClientRect(), H = hero.getBoundingClientRect();
   const ys = hOn.poly.map(([, y]) => y), cy = r.top + ((Math.min(...ys) + Math.max(...ys)) / 2) * r.height - H.top;
   const w = hCard.offsetWidth, h = hCard.offsetHeight;
   let left = r.left + hMaxX * r.width + 28 - H.left;
+  const edge = H.width - w - 16;
+  if (left > edge && edge >= r.left + hMaxX * r.width - H.left + 4) left = edge;   // tight fit: slide to the screen edge
   if (left + w > H.width - 16) left = r.left + hMinX * r.width - 28 - w - H.left;
-  hCard.style.left = `${Math.max(16, left)}px`;
-  hCard.style.top = `${Math.min(Math.max(84, cy - h / 2), H.height - h - 96)}px`;
+  left = Math.max(16, left);
+  const copy = $(".hero-copy").getBoundingClientRect(), copyTop = copy.top - H.top;
+  let top = Math.min(Math.max(84, cy - h / 2), H.height - h - 96);
+  if (left < copy.right - H.left && top + h > copyTop) top = Math.max(84, copyTop - h - 12);   // never sit on the headline
+  hCard.style.left = `${left}px`;
+  hCard.style.top = `${top}px`;
+  // the hint and the turn buttons follow the towers
+  const mid = r.left + ((hMinX + hMaxX) / 2) * r.width - H.left;
+  const clampX = (el) => Math.min(Math.max(mid, el.offsetWidth / 2 + 12), H.width - el.offsetWidth / 2 - 12);
+  hHint.style.left = `${clampX(hHint)}px`;
+  const phone = innerWidth <= 640;
+  const want = Math.max(150, r.top + (hMinY + (hMaxY - hMinY) * .42) * r.height - H.top);
+  hHint.style.top = `${mid < copy.right - H.left || phone ? Math.min(want, copyTop - (phone ? 78 : 30)) : want}px`;
+  const under = r.top + hMaxY * r.height - H.top + 14;
+  hRot.style.left = `${phone ? H.width - hRot.offsetWidth / 2 - 12 : clampX(hRot)}px`;
+  hRot.style.top = `${phone ? copyTop - hRot.offsetHeight - 6 : Math.min(under, H.height - hRot.offsetHeight - 84)}px`;
 }
-function heroTour() {
-  clearInterval(hTimer);
-  if (reduce || hPinned) return;
-  let k = TOUR.indexOf(hOn?.id);
-  hTimer = setInterval(() => { if (!hHover && !document.hidden) heroShow(TOUR[(k = (k + 1) % TOUR.length)]); }, 2800);
+// Attract mode: floors light up one after another, up one tower then the other, until the visitor does anything
+function heroStop() {
+  hQuiet = true; clearInterval(hAttract); hAttract = null;
+  hCard.setAttribute("aria-live", "polite");
 }
+function heroStart() {
+  if (hQuiet) return;
+  const seq = ["A", "B"].flatMap((t) => hItems.filter((it) => it.id.startsWith(t)).map((it) => it.id));
+  let k = 0;
+  hCard.setAttribute("aria-live", "off");
+  heroShow(seq[0]);
+  hAttract = setInterval(() => { if (!document.hidden && !$(".sr").open) heroShow(seq[(k = (k + 1) % seq.length)]); }, 700);
+}
+const heroTouched = () => { heroStop(); hHint.hidden = true; };
+["pointermove", "pointerdown", "touchstart", "wheel"].forEach((t) => hero.addEventListener(t, heroStop, { passive: true }));
+addEventListener("keydown", heroStop);
+addEventListener("scroll", heroStop, { passive: true, once: true });
+
 OVERLAYS.c01floors().then(({ items }) => {
   hItems = items;
   for (const it of items) {
-    for (const [x] of it.poly) { hMaxX = Math.max(hMaxX, x); hMinX = Math.min(hMinX, x); }
     const p = document.createElementNS(SVGNS, "polygon");
     p.setAttribute("points", it.poly.map(([x, y]) => `${x},${y}`).join(" "));
     p.setAttribute("class", it.status);
@@ -302,25 +368,59 @@ OVERLAYS.c01floors().then(({ items }) => {
     p.setAttribute("role", "button");
     p.setAttribute("aria-label", `${it.kicker}, ${it.label}, ${it.status}`);
     p.dataset.id = it.id;
-    const pick = () => { play("pick"); hPinned = true; clearInterval(hTimer); heroShow(it.id); track("floor_explored", { project: "twin-towers", tower: it.id.split("-")[0], floor: Number(it.id.split("-")[1]) }); openExplorer(0, 1, { picked: it, night: hNight }); };
+    const show = () => { heroTouched(); heroShow(it.id); };
+    const pick = () => { play("pick"); show(); track("floor_explored", { project: "twin-towers", tower: it.id.split("-")[0], floor: Number(it.id.split("-")[1]) }); openExplorer(0, 1, { picked: it, night: hNight }); };
     p.addEventListener("click", pick);
     p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
-    p.addEventListener("mouseenter", () => { if (!hPinned && matchMedia("(hover: hover)").matches) heroShow(it.id); });
+    p.addEventListener("focus", show);
+    p.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(); });
+    it.el = p;
     hSvg.appendChild(p);
   }
-  heroShow(TOUR[0]);
-  heroTour();
+  heroBounds();
+  hHint.hidden = false;
+  heroShow("A-18");
+  heroStart();
+  json(R("concept-01", "orbit.json")).then((d) => {
+    hAngles = d.angles; hRot.hidden = false; heroPlace();
+    orbPreload(orbSrc(1)); orbPreload(orbSrc(hAngles.length - 1));
+  }).catch(() => {});
 }).catch(() => {});
-hSvg.addEventListener("mouseenter", () => (hHover = true));
-hSvg.addEventListener("mouseleave", () => (hHover = false));
-hCard.addEventListener("mouseenter", () => (hHover = true));
-hCard.addEventListener("mouseleave", () => (hHover = false));
+
+// Turn the towers: the same 24 camera angles as the explorer
+function heroDraw() {
+  for (const it of orbLayout(hItems, hAngles, hPos)) { it.el.setAttribute("points", it.poly.map(([x, y]) => `${x},${y}`).join(" ")); hSvg.appendChild(it.el); }
+  hTurn.hidden = hPos === 0;
+  if (hPos) hTurn.src = orbSrc(hPos);
+  hero.classList.toggle("is-turned", hPos !== 0);
+  heroBounds(); heroPlace();
+}
+async function heroGo(d) {
+  if (!hAngles) return;
+  heroStop();
+  const n = hAngles.length, seq = ++hSeq;
+  hPos = (hPos + d + n) % n;
+  if (hPos && !hNight) heroTime(true);   // the turn-around pictures are dusk only
+  await orbLoad(hPos ? orbSrc(hPos) : null, hPos, d, n);
+  if (seq === hSeq) heroDraw();
+}
+hRot.addEventListener("click", (e) => { const b = e.target.closest("[data-hr]"); if (b) { play("pick"); heroGo(Number(b.dataset.hr)); } });
+dragTurn(hero, (e) => hAngles && !e.target.closest(".hero-copy, .hero-foot, .hero-rot"), heroGo, (on) => hero.classList.toggle("turning", on));
 addEventListener("resize", heroPlace);
+document.fonts?.ready.then(heroPlace);
+function heroTime(night) {
+  hNight = night;
+  $$("[data-ht]").forEach((x) => x.setAttribute("aria-checked", String((x.dataset.ht === "night") === night)));
+  hero.classList.toggle("is-day", !night);
+}
 $$("[data-ht]").forEach((b) => b.addEventListener("click", () => {
-  hNight = b.dataset.ht === "night";
-  $$("[data-ht]").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
-  hero.classList.toggle("is-day", !hNight);
+  heroTime(b.dataset.ht === "night");
+  if (!hNight && hPos) { hPos = 0; hSeq++; heroDraw(); }
 }));
+// Concept strip under the hero buttons
+const STRIP = { "concept-01": "Twin towers", "concept-02": "Villas", "concept-03": "Park plots", "concept-04": "Workspace", "concept-05": "Township" };
+$(".hero-strip").innerHTML = CONCEPTS.map((c, i) => `<li><button type="button" data-i="${i}" aria-label="Explore ${c.title}"><img alt="" width="88" height="56" decoding="async" src="renders/thumbs/${c.id}.webp"><span>${STRIP[c.id]}</span></button></li>`).join("");
+$(".hero-strip").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) openExplorer(Number(b.dataset.i)); });
 
 /* ======================= Work grid ======================= */
 const KIND = { "concept-01": "Apartments", "concept-02": "Villas", "concept-03": "Plots", "concept-04": "Workspace", "concept-05": "Township" };
@@ -404,7 +504,7 @@ $$("img[data-photo]").forEach((img) => {
 });
 
 $$("[data-open-concept]").forEach((b) => b.addEventListener("click", () => openExplorer(Number(b.dataset.openConcept), Number(b.dataset.view || 0))));
-$$("[data-demo]").forEach((b) => b.addEventListener("click", () => openExplorer(0, 0, { night: hNight })));
+$$("[data-demo]").forEach((b) => b.addEventListener("click", () => openExplorer(0, 0, { night: hNight, picked: hOn })));
 
 /* ======================= What your buyer does: a short film from the Concept 01 model, then the booking sheet ======================= */
 const phone = $(".phone");
@@ -604,10 +704,7 @@ async function showView(k, ev, instant) {
 }
 /* Twin towers: turn around the towers (24 camera angles, floor polygons re-projected per angle) */
 const sTurn = $(".sr-turn");
-let orbit = null, orbPos = 0, orbSeq = 0, orbHero = "", orbDepth0 = null;
-const orbSrc = (i) => `renders/concept-01/orbit/${pad(i)}.webp`;
-const orbPre = {};
-function orbPreload(src) { if (src && !orbPre[src]) { const im = new Image(); im.src = src; orbPre[src] = im; } return orbPre[src]; }
+let orbit = null, orbPos = 0, orbSeq = 0, orbHero = "";
 function orbitReset() {
   orbit = null; orbPos = 0; orbSeq++; sr.classList.remove("turn-on", "orbiting", "turning"); sTurn.hidden = true;
 }
@@ -616,22 +713,12 @@ async function orbitInit(v) {
     const d = await json(R("concept-01", "orbit.json"));
     if (concept.views[viewIdx] !== v || !overlayData) return;
     orbit = d.angles; orbHero = sA.getAttribute("src") || "";
-    orbDepth0 = Object.fromEntries(Object.entries(orbit[0].towers).map(([t, o]) => [t, o.depth]));
-    overlayData.items.forEach((it) => { it.heroPoly = it.poly; });
     sr.classList.add("turn-on"); sTurn.hidden = false;
     orbPreload(orbSrc(1)); orbPreload(orbSrc(orbit.length - 1));
   } catch { orbit = null; }
 }
 function orbitDraw() {
-  const items = overlayData.items;
-  if (orbPos === 0) items.forEach((it) => { it.poly = it.heroPoly; });
-  else {
-    const a = orbit[orbPos];
-    for (const [t, o] of Object.entries(a.towers)) for (const f of o.floors) { const it = items.find((x) => x.id === `${t}-${f.floor}`); if (it) it.poly = f.poly; }
-  }
-  const depth = orbPos === 0 ? orbDepth0 : Object.fromEntries(Object.entries(orbit[orbPos].towers).map(([t, o]) => [t, o.depth]));
-  const rank = (it) => -(depth[it.id.split("-")[0]] ?? 0); // farther tower first, nearer tower on top
-  drawItems(items.slice().sort((p, q) => rank(p) - rank(q) || items.indexOf(p) - items.indexOf(q)));
+  drawItems(orbLayout(overlayData.items, orbit, orbPos));
   $$("polygon", sSvg).forEach((p) => p.classList.toggle("sel", !!selected && p.dataset.id === selected.id));
   if (selected && !sCard.hidden) { const [x, y] = polyPoint(selected); placeCard(x, y); }
   applyFind();
@@ -642,9 +729,7 @@ async function orbitGo(d) {
   orbPos = (orbPos + d + n) % n;
   sTurn.classList.add("used");
   const pos = orbPos, src = pos === 0 ? orbHero : orbSrc(pos);
-  const im = orbPreload(src);
-  [1, 2].forEach((k) => { orbPreload(orbSrc((pos + d * k + n) % n)); });
-  try { if (im && !im.complete) await new Promise((res) => { im.addEventListener("load", res, { once: true }); im.addEventListener("error", res, { once: true }); }); } catch {}
+  await orbLoad(src, pos, d, n);
   if (seq !== orbSeq || !orbit) return;
   sA.removeAttribute("srcset"); sA.src = src;
   sr.classList.toggle("orbiting", pos !== 0);
@@ -652,19 +737,7 @@ async function orbitGo(d) {
   orbitDraw();
 }
 sTurn.addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) { play("pick"); orbitGo(Number(b.dataset.t)); } });
-(() => {
-  let sx = null, id = null, moved = false;
-  stage.addEventListener("pointerdown", (e) => { if (!orbit || (e.pointerType === "mouse" && e.button !== 0)) return; sx = e.clientX; id = e.pointerId; moved = false; });
-  addEventListener("pointermove", (e) => {
-    if (sx === null || e.pointerId !== id || !orbit) return;
-    const dx = e.clientX - sx;
-    if (Math.abs(dx) > 8) { moved = true; sr.classList.add("turning"); }
-    if (Math.abs(dx) >= 40) { sx = e.clientX; orbitGo(dx > 0 ? -1 : 1); }
-  });
-  const end = (e) => { if (e.pointerId !== id) return; sx = null; sr.classList.remove("turning"); if (moved) setTimeout(() => { moved = false; }, 0); };
-  addEventListener("pointerup", end); addEventListener("pointercancel", end);
-  stage.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
-})();
+dragTurn(stage, () => !!orbit, orbitGo, (on) => sr.classList.toggle("turning", on));
 sr.addEventListener("keydown", (e) => {
   if (!orbit || e.altKey || e.ctrlKey || e.metaKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
   if (e.target.closest("input, select, textarea")) return;
@@ -1099,3 +1172,5 @@ function applyFind() {
 }
 fRange.addEventListener("click", (e) => { const b = e.target.closest("[data-band]"); if (!b) return; fBand = b.dataset.band; $$("button", fRange).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); play("pick"); applyFind(); });
 fAv.addEventListener("change", () => { play("pick"); applyFind(); });
+
+initAnalytics({ ...CONFIG, embed: !!EMB });

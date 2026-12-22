@@ -49,6 +49,7 @@
     <div class="hero-art">
       <img class="hero-img hero-day" data-photo="concept-01/hero_day.jpg" alt="The Twin Towers concept by day" aria-hidden="true">
       <img class="hero-img hero-night" data-photo="concept-01/hero_night.jpg" alt="Twin residential towers lit at dusk above a landscaped podium, Kalyani Nagar, Pune" fetchpriority="high">
+      <img class="hero-img hero-turn" alt="" aria-hidden="true" hidden>
       <svg class="hero-svg" viewBox="0 0 1 1" preserveAspectRatio="none" aria-label="Floors of the two towers"></svg>
     </div>
     <div class="hero-shade" aria-hidden="true"></div>
@@ -59,14 +60,20 @@
       <p class="hc-s"></p>
       <p class="hc-go">Click to step inside</p>
     </div>
+    <p class="hero-hint" aria-hidden="true" hidden><i></i><span>Hover a floor</span></p>
+    <div class="hero-rot" role="group" aria-label="Turn the towers" hidden>
+      <button type="button" data-hr="-1" aria-label="Turn left">&#9664;&#xFE0E;</button>
+      <button type="button" data-hr="1" aria-label="Turn right">&#9654;&#xFE0E;</button>
+    </div>
     <div class="hero-copy">
       <p class="kicker">Interactive property experiences</p>
       <h1>Let buyers explore before they visit.</h1>
       <p class="lede">A digital sales and intelligence platform for real estate developers. <span class="lede-try">Tap any floor to try it.</span></p>
       <div class="actions">
-        <button class="btn btn-brass" type="button" data-demo>Try the demo</button>
+        <button class="btn btn-brass" type="button" data-demo>Pick a floor &rarr;</button>
         <a class="link-btn hero-pilot" href="#talk" data-package="Pilot">or start a pilot</a>
       </div>
+      <ul class="hero-strip" aria-label="Concepts"></ul>
     </div>
     <div class="hero-foot">
       <p class="hero-live"><span class="pulse" aria-hidden="true"></span>Original Storey concept · Not for sale · Sample availability</p>
@@ -74,6 +81,36 @@
         <button type="button" role="radio" aria-checked="false" data-ht="day">Day</button>
         <button type="button" role="radio" aria-checked="true" data-ht="night">Dusk</button>
       </div>
+    </div>
+  </section>
+
+  <!-- Work -->
+  <section id="work" class="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Explore five original concepts.</h2>
+        <p>Designed by Storey for Pune locations. Open one and explore it the way a buyer would.</p>
+      </div>
+      <div class="cx">
+        <div class="cx-list" role="tablist" aria-label="Concepts" aria-orientation="vertical"></div>
+        <div class="cx-view" role="tabpanel" aria-live="polite">
+          <button class="p-media cx-media" type="button">
+            <img class="p-day" alt=""><img class="p-night" alt="" aria-hidden="true">
+            <span class="p-tag"></span>
+          </button>
+          <div class="cx-body">
+            <div class="p-row"><h3 class="p-title"></h3><p class="p-num"></p></div>
+            <p class="p-place"></p>
+            <p class="p-text"></p>
+            <dl class="p-facts"></dl>
+            <p class="cx-jump-h">Jump to</p>
+            <div class="cx-jump"></div>
+            <p class="cx-note">Original Storey concept · Not for sale · Sample availability</p>
+          </div>
+        </div>
+      </div>
+      <div class="cx-cards" role="list" aria-label="Concepts"></div>
+      <div class="cx-dots" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -105,37 +142,6 @@
         </div>
         <div class="ph-bar"><i></i></div>
       </div>
-    </div>
-  </section>
-
-  <!-- Three things a builder should know first -->
-  <!-- Work -->
-  <section id="work" class="work">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Explore five original concepts.</h2>
-        <p>Designed by Storey for Pune locations. Open one and explore it the way a buyer would.</p>
-      </div>
-      <div class="cx">
-        <div class="cx-list" role="tablist" aria-label="Concepts" aria-orientation="vertical"></div>
-        <div class="cx-view" role="tabpanel" aria-live="polite">
-          <button class="p-media cx-media" type="button">
-            <img class="p-day" alt=""><img class="p-night" alt="" aria-hidden="true">
-            <span class="p-tag"></span>
-          </button>
-          <div class="cx-body">
-            <div class="p-row"><h3 class="p-title"></h3><p class="p-num"></p></div>
-            <p class="p-place"></p>
-            <p class="p-text"></p>
-            <dl class="p-facts"></dl>
-            <p class="cx-jump-h">Jump to</p>
-            <div class="cx-jump"></div>
-            <p class="cx-note">Original Storey concept · Not for sale · Sample availability</p>
-          </div>
-        </div>
-      </div>
-      <div class="cx-cards" role="list" aria-label="Concepts"></div>
-      <div class="cx-dots" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -307,18 +313,18 @@
         <p class="hp"><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>
         <p class="req-note">* Required fields</p>
         <div class="row2">
-            <label>Name *<input name="name" autocomplete="name" required aria-describedby="e-name"><small class="f-err" id="e-name"></small></label>
-            <label>Company *<input name="company" autocomplete="organization" required aria-describedby="e-company"><small class="f-err" id="e-company"></small></label>
+            <label>Name *<input data-clarity-mask="true" name="name" autocomplete="name" required aria-describedby="e-name"><small class="f-err" id="e-name"></small></label>
+            <label>Company *<input data-clarity-mask="true" name="company" autocomplete="organization" required aria-describedby="e-company"><small class="f-err" id="e-company"></small></label>
           </div>
           <div class="row2">
-            <label>Phone or WhatsApp *<input name="phone" type="tel" autocomplete="tel" required inputmode="tel" aria-describedby="e-phone"><small class="f-err" id="e-phone"></small></label>
+            <label>Phone or WhatsApp *<input data-clarity-mask="true" name="phone" type="tel" autocomplete="tel" required inputmode="tel" aria-describedby="e-phone"><small class="f-err" id="e-phone"></small></label>
             <label>Project location<input name="location" placeholder="e.g. Baner, Pune" autocomplete="address-level2"></label>
           </div>
         <p class="sel-line" hidden>From the demo: <span class="sel-text"></span> <button type="button" class="sel-x">Remove</button></p>
         <details class="more">
           <summary>Add project details (optional)</summary>
           <div class="row2">
-            <label>Email<input name="email" type="email" autocomplete="email" aria-describedby="e-email"><small class="f-err" id="e-email"></small></label>
+            <label>Email<input data-clarity-mask="true" name="email" type="email" autocomplete="email" aria-describedby="e-email"><small class="f-err" id="e-email"></small></label>
             <label>Property type
               <select name="property-type"><option value="">Select type</option><option>Apartments</option><option>Villas or row houses</option><option>Plotted development</option><option>Workspace or commercial</option><option>Township or mixed use</option></select>
             </label>
@@ -331,7 +337,7 @@
               <select name="stage"><option value="">Select stage</option><option>Pre-launch</option><option>Launched, under construction</option><option>Ready to move</option></select>
             </label>
           </div>
-          <label>Notes<textarea name="message" rows="3" placeholder="Towers, floors, launch date, what you want buyers to see"></textarea></label>
+          <label>Notes<textarea data-clarity-mask="true" name="message" rows="3" placeholder="Towers, floors, launch date, what you want buyers to see"></textarea></label>
         </details>
         <button class="btn btn-brass" type="submit">Send enquiry</button>
         <p class="form-fine">By sending, you agree that Storey can contact you about your project. See the <a href="privacy.html">privacy note</a>.</p>
@@ -499,8 +505,8 @@
       <p class="ask-t" id="ask-t">Request a callback</p>
       <p class="ask-u"></p>
       <form class="ask-form" novalidate>
-        <label>Name<input name="aname" autocomplete="name"></label>
-        <label>Phone or WhatsApp<input name="aphone" type="tel" inputmode="tel" autocomplete="tel"></label>
+        <label>Name<input data-clarity-mask="true" name="aname" autocomplete="name"></label>
+        <label>Phone or WhatsApp<input data-clarity-mask="true" name="aphone" type="tel" inputmode="tel" autocomplete="tel"></label>
         <label class="ask-ok"><input type="checkbox" name="aok"> I agree to be contacted about this home, and that the team sees what I explored here. <a href="privacy.html">Privacy note</a></label>
         <p class="ask-err" role="alert"></p>
         <button class="sr-book" type="submit">Send request</button>
