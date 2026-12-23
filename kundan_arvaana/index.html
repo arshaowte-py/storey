@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Arvaana, Balewadi</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/kundan_arvaana/app.css">
+<link rel="stylesheet" href="/kundan_arvaana/app.css?v=cb24b336">
 </head>
 <body>
 <main>
@@ -20,9 +20,10 @@
   <div id="s-hero" tabindex="0" aria-label="The tower from the west. Use arrow keys to choose a floor and Enter to view it.">
     <div id="s-plane">
       <img id="s-heroimg" alt="Artist's impression of the Arvaana tower from the west at dusk" draggable="false" fetchpriority="high">
-      <svg id="s-dim" viewBox="0 0 2560 1440" preserveAspectRatio="none" aria-hidden="true"><path fill-rule="evenodd"/></svg>
-      <svg id="s-glowa" class="s-glow" viewBox="0 0 2560 1440" preserveAspectRatio="none" aria-hidden="true"><polygon class="halo"/><polygon class="oth"/><polygon class="sel"/></svg>
-      <svg id="s-glowb" class="s-glow" viewBox="0 0 2560 1440" preserveAspectRatio="none" aria-hidden="true"><polygon class="halo"/><polygon class="oth"/><polygon class="sel"/></svg>
+      <canvas id="s-base" aria-hidden="true"></canvas>
+      <div id="s-dim" aria-hidden="true"></div>
+      <canvas id="s-glowa" class="s-glow" aria-hidden="true"></canvas>
+      <canvas id="s-glowb" class="s-glow" aria-hidden="true"></canvas>
     </div>
     <div id="s-scrub" aria-hidden="true"></div>
     <div class="s-title"><h1>Two homes to a floor.</h1><p><span class="mouse">Point at a floor to look inside.</span><span class="touch">Slide along the tower to choose a floor.</span></p></div>
@@ -31,8 +32,8 @@
   </div>
   <div id="s-cut" hidden>
     <div id="s-stage">
-      <div><div id="s-pics"><img id="s-cuta" alt="" draggable="false"><img id="s-cutb" alt="" draggable="false"></div></div>
-      <div id="s-lift" aria-hidden="true"><div><img alt=""></div></div>
+      <div><div id="s-pics"><img id="s-cuta" alt="" draggable="false"><img id="s-cutb" alt="" draggable="false"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas></div></div>
+      <div id="s-lift" aria-hidden="true"><canvas></canvas></div>
       <svg id="s-hits"></svg>
       <div id="s-dots"></div>
     </div>
@@ -122,6 +123,6 @@
   </div>
 </div>
 <script src="/kundan_arvaana/data/manifest.js"></script>
-<script src="/kundan_arvaana/app.js"></script>
+<script src="/kundan_arvaana/app.js?v=56d261f1"></script>
 </body>
 </html>
