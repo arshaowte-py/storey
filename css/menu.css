@@ -1,0 +1,33 @@
+/* Logo, two lines, full-screen menu. Homepage, and developers.html on phones. */
+:root { --ease: cubic-bezier(.16, 1, .3, 1); }
+/* header */
+.hh { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; justify-content: space-between; align-items: center; padding: 14px 12px 14px 22px; color: #fff; transition: transform .5s var(--ease); }
+.hh.away { transform: translateY(-100%); }
+.hh:focus-within { transform: none; }
+.hh .wordmark { color: inherit; }
+.hh.ink { color: var(--ink2); }
+.burger { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.burger i { position: absolute; left: 10px; width: 24px; height: 1.5px; background: currentColor; transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+.burger i:nth-child(1) { top: 17px; }
+.burger i:nth-child(2) { top: 25px; }
+.menu.is-open .is-x i:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+.menu.is-open .is-x i:nth-child(2) { transform: translateY(-4px) rotate(-45deg); }
+.menu { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0 22px; border: 0; background: #09090b; color: #fff; }
+.menu[open] { display: flex; flex-direction: column; justify-content: center; animation: fade .35s var(--ease); }
+.menu .burger { position: absolute; top: 14px; right: 12px; }
+.menu nav { display: grid; justify-items: start; gap: 14px; }
+.menu nav > * { font: 300 40px/1.15 var(--serif); letter-spacing: -.02em; color: #fff; text-decoration: none; background: none; border: 0; padding: 4px 0; text-align: left; cursor: pointer; }
+.menu[open] nav > * { animation: rise .8s var(--ease) both; }
+.menu nav > :nth-child(2) { animation-delay: 40ms; }
+.menu nav > :nth-child(3) { animation-delay: 80ms; }
+.menu nav > :nth-child(4) { animation-delay: 120ms; }
+.menu-foot { position: absolute; left: 22px; right: 22px; bottom: max(28px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: rgba(255, 255, 255, .7); }
+.menu .m-snd { width: auto; height: 44px; margin: 0; padding: 0; border: 0; background: none; font: 400 14px/44px var(--sans); color: inherit; cursor: pointer; }
+.m-snd::after { content: "Sound off"; }
+.m-snd[aria-pressed="true"]::after { content: "Sound on"; }
+.m-wa { padding: 12px 0; text-decoration: none; }
+@media (min-width: 700px) { .hh { padding: 20px 32px 20px 44px; } .menu, .menu-foot { padding-left: 9vw; } .menu-foot { left: 0; right: 9vw; } .menu .burger { top: 20px; right: 32px; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+
+@media (prefers-reduced-motion: reduce) { .hh, .burger i, .menu, .menu nav > * { transition: none !important; animation: none !important; } }

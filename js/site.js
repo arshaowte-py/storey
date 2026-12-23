@@ -252,7 +252,7 @@ const sampleText = () => [pickState.project, pickState.home, pickState.room].fil
 
 /* ======================= Header ======================= */
 const bar = $(".bar");
-const onScrollBar = () => bar.classList.toggle("solid", scrollY > innerHeight * 0.6);
+const onScrollBar = () => bar?.classList.toggle("solid", scrollY > innerHeight * 0.6);
 addEventListener("scroll", onScrollBar, { passive: true });
 onScrollBar();
 
@@ -289,271 +289,29 @@ function dragTurn(el, active, step, turning) {
 }
 
 /* ======================= Hero: live floor picker on Concept 01 ======================= */
-const hero = $(".hero");
-const hSvg = $(".hero-svg"), hCard = $(".hero-card"), hHint = $(".hero-hint"), hRot = $(".hero-rot"), hTurn = $(".hero-turn");
-let hItems = [], hOn = null, hNight = true, hMaxX = 0, hMinX = 1, hMaxY = 0, hMinY = 1;
-let hAngles = null, hPos = 0, hSeq = 0, hAttract = null, hQuiet = reduce || !!EMB;
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
-const fine = matchMedia("(pointer: fine)").matches;
-hHint.querySelector("span").textContent = fine ? "Hover a floor" : "Tap a floor";
-
-function heroShow(id) {
-  const it = hItems.find((x) => x.id === id);
-  if (!it) return;
-  hOn = it;
-  $$("polygon", hSvg).forEach((p) => p.classList.toggle("on", p.dataset.id === id));
-  $(".hc-k", hCard).textContent = it.kicker;
-  $(".hc-t", hCard).textContent = it.label;
-  $(".hc-f", hCard).innerHTML = it.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("") +
-    `<div><dt>Sample availability</dt><dd class="st-${it.status}">${cap(it.status)}</dd></div>`;
-  $(".hc-s", hCard).textContent = `Sample availability · ${cap(it.status)}`;
-  hCard.hidden = false;
-  heroPlace();
-}
-function heroBounds() {
-  const pts = hItems.flatMap((it) => it.poly), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-  hMinX = Math.min(...xs); hMaxX = Math.max(...xs); hMinY = Math.min(...ys); hMaxY = Math.max(...ys);
-}
-function heroPlace() {
-  if (!hOn) return;
-  const r = hSvg.getBoundingClientRect(), H = hero.getBoundingClientRect();
-  const ys = hOn.poly.map(([, y]) => y), cy = r.top + ((Math.min(...ys) + Math.max(...ys)) / 2) * r.height - H.top;
-  const w = hCard.offsetWidth, h = hCard.offsetHeight;
-  let left = r.left + hMaxX * r.width + 28 - H.left;
-  const edge = H.width - w - 16;
-  if (left > edge && edge >= r.left + hMaxX * r.width - H.left + 4) left = edge;   // tight fit: slide to the screen edge
-  if (left + w > H.width - 16) left = r.left + hMinX * r.width - 28 - w - H.left;
-  left = Math.max(16, left);
-  const copy = $(".hero-copy").getBoundingClientRect(), copyTop = copy.top - H.top;
-  let top = Math.min(Math.max(84, cy - h / 2), H.height - h - 96);
-  if (left < copy.right - H.left && top + h > copyTop) top = Math.max(84, copyTop - h - 12);   // never sit on the headline
-  hCard.style.left = `${left}px`;
-  hCard.style.top = `${top}px`;
-  // the hint and the turn buttons follow the towers
-  const mid = r.left + ((hMinX + hMaxX) / 2) * r.width - H.left;
-  const clampX = (el) => Math.min(Math.max(mid, el.offsetWidth / 2 + 12), H.width - el.offsetWidth / 2 - 12);
-  hHint.style.left = `${clampX(hHint)}px`;
-  const phone = innerWidth <= 640;
-  const want = Math.max(150, r.top + (hMinY + (hMaxY - hMinY) * .42) * r.height - H.top);
-  hHint.style.top = `${mid < copy.right - H.left || phone ? Math.min(want, copyTop - (phone ? 78 : 30)) : want}px`;
-  const under = r.top + hMaxY * r.height - H.top + 14;
-  hRot.style.left = `${phone ? H.width - hRot.offsetWidth / 2 - 12 : clampX(hRot)}px`;
-  hRot.style.top = `${phone ? copyTop - hRot.offsetHeight - 6 : Math.min(under, H.height - hRot.offsetHeight - 84)}px`;
-}
-// Attract mode: floors light up one after another, up one tower then the other, until the visitor does anything
-function heroStop() {
-  hQuiet = true; clearInterval(hAttract); hAttract = null;
-  hCard.setAttribute("aria-live", "polite");
-}
-function heroStart() {
-  if (hQuiet) return;
-  const seq = ["A", "B"].flatMap((t) => hItems.filter((it) => it.id.startsWith(t)).map((it) => it.id));
-  let k = 0;
-  hCard.setAttribute("aria-live", "off");
-  heroShow(seq[0]);
-  hAttract = setInterval(() => { if (!document.hidden && !$(".sr").open) heroShow(seq[(k = (k + 1) % seq.length)]); }, 700);
-}
-const heroTouched = () => { heroStop(); hHint.hidden = true; };
-["pointermove", "pointerdown", "touchstart", "wheel"].forEach((t) => hero.addEventListener(t, heroStop, { passive: true }));
-addEventListener("keydown", heroStop);
-addEventListener("scroll", heroStop, { passive: true, once: true });
-
-OVERLAYS.c01floors().then(({ items }) => {
-  hItems = items;
-  for (const it of items) {
-    const p = document.createElementNS(SVGNS, "polygon");
-    p.setAttribute("points", it.poly.map(([x, y]) => `${x},${y}`).join(" "));
-    p.setAttribute("class", it.status);
-    p.setAttribute("tabindex", "0");
-    p.setAttribute("role", "button");
-    p.setAttribute("aria-label", `${it.kicker}, ${it.label}, ${it.status}`);
-    p.dataset.id = it.id;
-    const show = () => { heroTouched(); heroShow(it.id); };
-    const pick = () => { play("pick"); show(); track("floor_explored", { project: "twin-towers", tower: it.id.split("-")[0], floor: Number(it.id.split("-")[1]) }); openExplorer(0, 1, { picked: it, night: hNight }); };
-    p.addEventListener("click", pick);
-    p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
-    p.addEventListener("focus", show);
-    p.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(); });
-    it.el = p;
-    hSvg.appendChild(p);
-  }
-  heroBounds();
-  hHint.hidden = false;
-  heroShow("A-18");
-  heroStart();
-  json(R("concept-01", "orbit.json")).then((d) => {
-    hAngles = d.angles; hRot.hidden = false; heroPlace();
-    orbPreload(orbSrc(1)); orbPreload(orbSrc(hAngles.length - 1));
-  }).catch(() => {});
-}).catch(() => {});
-
-// Turn the towers: the same 24 camera angles as the explorer
-function heroDraw() {
-  for (const it of orbLayout(hItems, hAngles, hPos)) { it.el.setAttribute("points", it.poly.map(([x, y]) => `${x},${y}`).join(" ")); hSvg.appendChild(it.el); }
-  hTurn.hidden = hPos === 0;
-  if (hPos) hTurn.src = orbSrc(hPos);
-  hero.classList.toggle("is-turned", hPos !== 0);
-  heroBounds(); heroPlace();
-}
-async function heroGo(d) {
-  if (!hAngles) return;
-  heroStop();
-  const n = hAngles.length, seq = ++hSeq;
-  hPos = (hPos + d + n) % n;
-  if (hPos && !hNight) heroTime(true);   // the turn-around pictures are dusk only
-  await orbLoad(hPos ? orbSrc(hPos) : null, hPos, d, n);
-  if (seq === hSeq) heroDraw();
-}
-hRot.addEventListener("click", (e) => { const b = e.target.closest("[data-hr]"); if (b) { play("pick"); heroGo(Number(b.dataset.hr)); } });
-dragTurn(hero, (e) => hAngles && !e.target.closest(".hero-copy, .hero-foot, .hero-rot"), heroGo, (on) => hero.classList.toggle("turning", on));
-addEventListener("resize", heroPlace);
-document.fonts?.ready.then(heroPlace);
-function heroTime(night) {
-  hNight = night;
-  $$("[data-ht]").forEach((x) => x.setAttribute("aria-checked", String((x.dataset.ht === "night") === night)));
-  hero.classList.toggle("is-day", !night);
-}
-$$("[data-ht]").forEach((b) => b.addEventListener("click", () => {
-  heroTime(b.dataset.ht === "night");
-  if (!hNight && hPos) { hPos = 0; hSeq++; heroDraw(); }
-}));
-// Concept strip under the hero buttons
-const STRIP = { "concept-01": "Twin towers", "concept-02": "Villas", "concept-03": "Park plots", "concept-04": "Workspace", "concept-05": "Township" };
-$(".hero-strip").innerHTML = CONCEPTS.map((c, i) => `<li><button type="button" data-i="${i}" aria-label="Explore ${c.title}"><img alt="" width="88" height="56" decoding="async" src="renders/thumbs/${c.id}.webp"><span>${STRIP[c.id]}</span></button></li>`).join("");
-$(".hero-strip").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) openExplorer(Number(b.dataset.i)); });
-
 /* ======================= Work grid ======================= */
 const KIND = { "concept-01": "Apartments", "concept-02": "Villas", "concept-03": "Plots", "concept-04": "Workspace", "concept-05": "Township" };
-// Concepts: a list on the left, one large preview on the right. Hover previews (after a short pause), click or arrows select.
-const cxList = $(".cx-list"), cxView = $(".cx-view");
-let cxCur = -1, cxHover;
-cxList.innerHTML = CONCEPTS.map((c, i) => `<button type="button" role="tab" id="cx-${i}" aria-selected="false" tabindex="-1" data-i="${i}">
-  <span class="cx-n">${String(i + 1).padStart(2, "0")}</span><span class="cx-t"><b>${c.title}</b><small>${KIND[c.id]}, ${c.place.split(",")[0]}</small></span></button>`).join("");
-const cxBtns = $$("button", cxList);
-function showConcept(i, focus) {
-  if (i === cxCur) return;
-  cxCur = i;
-  const c = CONCEPTS[i];
-  cxBtns.forEach((b, j) => { b.setAttribute("aria-selected", String(j === i)); b.tabIndex = j === i ? 0 : -1; });
-  if (focus) cxBtns[i].focus();
-  cxView.setAttribute("aria-labelledby", `cx-${i}`);
-  cxView.classList.remove("in"); void cxView.offsetWidth; cxView.classList.add("in");
-  cxPics = () => { setPic($(".p-day", cxView), c.id, c.card.day); setPic($(".p-night", cxView), c.id, c.card.night); $(".p-day", cxView).alt = c.title; };
-  if (cxNear) cxPics();
-  $(".cx-media", cxView).setAttribute("aria-label", `Explore ${c.title}`);
-  $(".p-tag", cxView).textContent = KIND[c.id];
-  $(".p-title", cxView).textContent = c.title;
-  $(".p-num", cxView).textContent = c.num;
-  $(".p-place", cxView).textContent = c.place;
-  $(".p-text", cxView).textContent = c.text;
-  $(".p-facts", cxView).innerHTML = c.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-  $(".cx-jump", cxView).innerHTML = `<button class="btn btn-brass" type="button" data-k="0">Explore</button>` +
-    LEVELS[c.id].slice(1).map((l, k) => `<button class="cx-chip" type="button" data-k="${k + 1}">${l}</button>`).join("");
-}
-cxList.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showConcept(Number(b.dataset.i)); });
-cxList.addEventListener("pointerover", (e) => {
-  const b = e.target.closest("button"); if (!b || e.pointerType !== "mouse") return;
-  clearTimeout(cxHover); cxHover = setTimeout(() => showConcept(Number(b.dataset.i)), 140);
-});
-cxList.addEventListener("pointerleave", () => clearTimeout(cxHover));
-cxList.addEventListener("keydown", (e) => {
-  const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-  if (d) { e.preventDefault(); showConcept((cxCur + d + CONCEPTS.length) % CONCEPTS.length, true); }
-});
-$(".cx-media").addEventListener("click", () => openExplorer(cxCur));
-$(".cx-jump").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) openExplorer(cxCur, Number(b.dataset.k)); });
-let cxNear = false, cxPics = () => {};
-// Phones: one swipeable card per concept, all five in reach
-const cxCards = $(".cx-cards");
-function buildCards() {
-  if (!cxCards || cxCards.childElementCount) return;
-  cxCards.innerHTML = CONCEPTS.map((c, i) => `<article class="cc" role="listitem">
-    <button class="cc-media" type="button" data-i="${i}" aria-label="Explore ${c.title}"><img alt="" loading="lazy" decoding="async"><span class="p-tag">${KIND[c.id]}</span></button>
-    <div class="cc-body"><p class="cc-num">${c.num}</p><h3>${c.title}</h3><p class="cc-place">${c.place}</p><p class="cc-text">${c.text.split(". ")[0]}.</p>
-    <div class="cc-acts"><button class="btn btn-brass" type="button" data-i="${i}">Explore</button>${LEVELS[c.id].slice(1, 3).map((l, k) => `<button class="cx-chip" type="button" data-i="${i}" data-k="${k + 1}">${l}</button>`).join("")}</div></div></article>`).join("");
-  $$(".cc", cxCards).forEach((el, i) => setPic($("img", el), CONCEPTS[i].id, CONCEPTS[i].card.day));
-  $$("button[data-i]", cxCards).forEach((b) => b.addEventListener("click", () => openExplorer(Number(b.dataset.i), Number(b.dataset.k || 0))));
-  const dots = $(".cx-dots"); dots.innerHTML = CONCEPTS.map(() => "<i></i>").join("");
-  const mark = () => { const w = cxCards.firstElementChild.offsetWidth + 12; const k = Math.round(cxCards.scrollLeft / w); $$("i", dots).forEach((d, i) => d.classList.toggle("on", i === k)); };
-  cxCards.addEventListener("scroll", mark, { passive: true }); mark();
-}
-queueMicrotask(() => showConcept(0)); // LEVELS is defined further down
-new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { cxNear = true; cxPics(); if (innerWidth <= 640) queueMicrotask(buildCards); io.disconnect(); } }, { rootMargin: "700px 0px" }).observe($("#work"));
-addEventListener("resize", () => { if (cxNear && innerWidth <= 640) buildCards(); });
 CONCEPTS.forEach((c, i) => {
   const f = document.createElement("li");
   f.innerHTML = `<button type="button">${c.title}, ${c.place.split(",")[0]}</button>`;
   $("button", f).addEventListener("click", () => openExplorer(i));
-  $(".foot-concepts").appendChild(f);
+  $(".foot-concepts")?.appendChild(f);
 });
-
-// "Built for villas" and the like select that concept
-$$(".built-for button").forEach((b) => b.addEventListener("click", () => {
-  showConcept(Object.values(KIND).indexOf(b.dataset.filter));
-  $("#work").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-}));
 
 // Images marked data-photo use the photoreal version when it exists
-$$("img[data-photo]").forEach((img) => {
-  const [c, f] = img.dataset.photo.split("/");
-  if (img.classList.contains("hero-day")) {
-    const later = () => setTimeout(() => !img.src && setPic(img, c, f), 1200);
-    document.readyState === "complete" ? later() : addEventListener("load", later, { once: true });
-    $$("[data-ht]").forEach((b) => b.addEventListener("click", () => !img.src && setPic(img, c, f)));
-  } else setPic(img, c, f);
-});
+$$("img[data-photo]").forEach((img) => { const [c, f] = img.dataset.photo.split("/"); setPic(img, c, f); });
 
 $$("[data-open-concept]").forEach((b) => b.addEventListener("click", () => openExplorer(Number(b.dataset.openConcept), Number(b.dataset.view || 0))));
-$$("[data-demo]").forEach((b) => b.addEventListener("click", () => openExplorer(0, 0, { night: hNight, picked: hOn })));
-
-/* ======================= What your buyer does: a short film from the Concept 01 model, then the booking sheet ======================= */
-const phone = $(".phone");
-if (phone) {
-  const film = $(".ph-film", phone), chip = $(".ph-chip", phone), bar = $(".ph-bar i", phone), steps = $$(".bsteps button");
-  // where each step starts in buyer.mp4 (seconds); step 4 is the booking sheet after the film ends
-  const STARTS = [0, 2.2, 4.6], SHEET_MS = 4200;
-  const CHIPS = ["Tower A · Floor 18 · Available", "4 BHK · about 3,490 sq ft", "Living room · step inside", "Saturday · 11 AM · Site visit booked"];
-  let step = -1, visible = false, sheetTimer = null;
-  const setStep = (k) => {
-    if (k === step) return; step = k;
-    phone.dataset.step = k;
-    steps.forEach((b, i) => b.setAttribute("aria-current", String(i === k)));
-    chip.classList.remove("in"); void chip.offsetWidth; chip.textContent = CHIPS[k]; chip.classList.add("in");
-  };
-  const tick = () => { if (!film.duration) return; bar.style.transform = `scaleX(${film.currentTime / film.duration})`; setStep(film.currentTime >= STARTS[2] ? 2 : film.currentTime >= STARTS[1] ? 1 : 0); };
-  const playFrom = (t) => {
-    clearTimeout(sheetTimer); phone.classList.remove("sheet");
-    if (!film.src) film.src = film.dataset.src;
-    film.currentTime = t; film.play().catch(() => {});
-  };
-  const showSheet = () => {
-    film.pause(); setStep(3); bar.style.transform = "scaleX(1)";
-    phone.classList.remove("sheet"); void phone.offsetWidth; phone.classList.add("sheet");
-    clearTimeout(sheetTimer); if (!reduce && visible) sheetTimer = setTimeout(() => playFrom(0), SHEET_MS);
-  };
-  film.addEventListener("timeupdate", tick);
-  film.addEventListener("ended", showSheet);
-  steps.forEach((b) => b.addEventListener("click", () => { const k = Number(b.dataset.s); k === 3 ? showSheet() : playFrom(STARTS[k]); }));
-  new IntersectionObserver((es) => {
-    visible = es[0].isIntersecting;
-    if (visible && !reduce) {
-      if (phone.classList.contains("sheet")) { clearTimeout(sheetTimer); sheetTimer = setTimeout(() => playFrom(0), SHEET_MS); }   // back on screen during the sheet: carry on looping
-      else playFrom(step > 0 && step < 3 ? film.currentTime : 0);
-    }
-    if (!visible) { film.pause(); clearTimeout(sheetTimer); }
-  }, { threshold: 0.35 }).observe(phone);
-  setStep(0);
-}
-
 /* ======================= Mobile menu ======================= */
 const menuBtn = $(".menu-btn"), nav = $("#nav");
-menuBtn.addEventListener("click", () => {
+menuBtn?.addEventListener("click", () => {
   const open = !nav.classList.contains("open");
   nav.classList.toggle("open", open);
   menuBtn.setAttribute("aria-expanded", String(open));
   menuBtn.textContent = open ? "Close" : "Menu";
 });
-$$("a", nav).forEach((a) => a.addEventListener("click", () => { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); menuBtn.textContent = "Menu"; }));
+if (nav) $$("a", nav).forEach((a) => a.addEventListener("click", () => { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); menuBtn.textContent = "Menu"; }));
 
 /* ======================= Showroom ======================= */
 // Every project opens full screen: a level switcher on top, numbered pins and room cards, a time-of-day slider,
@@ -571,7 +329,7 @@ const NEXT = { "concept-01": [1, "Lift the roof"], "concept-02": [1, "View the v
 const FX = { "concept-01": [0.66, 0.5, 0.5], "concept-04": [0.45, 0.5, 0.5] };
 const ROOMS = {
   "concept-01": [
-    { id: "living", thumb: "renders/concept-01/thumb_living.jpg", name: "Living room", line: "820 sq ft", file: "renders/concept-01/pano_living.jpg", night: "renders/concept-01/pano_living_night.jpg" },
+    { id: "living", thumb: "renders/concept-01/thumb_living.jpg", name: "Living room", line: "820 sq ft", file: "renders/concept-01/pano_living.jpg", yaw: 44, night: "renders/concept-01/pano_living_night.jpg" },
     { id: "master", thumb: "renders/concept-01/thumb_master.jpg", name: "Main bedroom", line: "300 sq ft", file: "renders/concept-01/pano_master.jpg" },
     { id: "dining", thumb: "renders/concept-01/thumb_dining.jpg", name: "Dining", line: "306 sq ft", file: "renders/concept-01/pano_dining.jpg" },
     { id: "kitchen", thumb: "renders/concept-01/thumb_kitchen.jpg", name: "Kitchen", line: "221 sq ft", file: "renders/concept-01/pano_kitchen.jpg", yaw: 162 },
@@ -621,6 +379,7 @@ function openExplorer(i, k = 0, opts = {}) {
   loadProject(i, k, opts);
 }
 function loadProject(i, k = 0, opts = {}) {
+  toggleSheet(false);
   ci = i; concept = CONCEPTS[i]; picked = null;
   $(".sr-pt").textContent = concept.title;
   $(".sr-ps").textContent = `${concept.place}, ${KIND[concept.id]} · Original Storey concept · Not for sale`;
@@ -677,6 +436,7 @@ async function showView(k, ev, instant) {
   $(".sr-k").textContent = pickLevel ? `${concept.num}, ${concept.type}` : picked ? `${concept.title}, ${LEVELS[concept.id][k]}` : `${concept.num}, ${LEVELS[concept.id][k]}`;
   $(".sr-title").textContent = pickLevel || !picked ? concept.title : `Explore ${picked.label}`;
   renderRooms(pickLevel);
+  calmView(k);
 
   if (v.overlay) {
     try {
@@ -684,6 +444,7 @@ async function showView(k, ev, instant) {
       if (concept.views[viewIdx] !== v) return;
       sSvg.classList.toggle("show-status", !!overlayData.statusVisible);
       drawItems(overlayData.items);
+      if (pickLevel) sweep();
       const first = pendingSel || picked?.id;
       if (first) select(first, true);
       pendingSel = null;
@@ -760,7 +521,6 @@ async function renderFloorPicker(k, v) {
   }
   if (concept.views[viewIdx] !== v) return;
   sel.innerHTML = html; box.hidden = !html;
-  if (html && concept.id === "concept-04") $(".sr-title").textContent = `Explore ${v.floors[floorPick[concept.id] ?? v.floorDefault].name}`;
 }
 
 /* One home per floor: its outline, its card, and requests that create a lead */
@@ -770,18 +530,17 @@ let unitSel = null;
 function drawUnits() {
   const { tower, floor } = floorCtx();
   track("floorplan_opened", floorCtx());
-  if (!picked) $(".sr-title").textContent = `Explore Floor ${floor}`;
   sSvg.classList.add("show-status");
   sSvg.innerHTML = floorUnits(tower, floor).map((u) => `<polygon class="unit ${u.status}" data-unit="${u.id}" tabindex="0" role="button" aria-label="Home ${u.id}, ${u.config}, ${STATUS_LABEL[u.status]}" points="${UNIT_POLYS[u.pos].map(([x, y]) => `${x},${y}`).join(" ")}"/>`).join("");
 }
 function unitCard(u, pinned) {
   const room = (ROOMS["concept-01"] || []).find((r) => u.rooms.includes(r.id));
   return `<p class="sc-k">Tower ${u.tower}, floor ${u.floor}</p>
-    <p class="sc-t"><span class="sc-name">Home</span><span class="sc-big">${u.id}</span></p>
-    <dl class="sc-f"><div><dt>Configuration</dt><dd>${u.config}</dd></div><div><dt>Carpet area</dt><dd>About ${fmt(u.carpet)} sq ft</dd></div><div><dt>Also</dt><dd>${u.extras}</dd></div></dl>
-    <p class="sc-st ${u.status === "available" ? "available" : u.status === "sold" ? "sold" : "booked"}">Sample availability · ${STATUS_LABEL[u.status]}</p>
-    ${pinned ? `<div class="sc-acts">${room ? `<button type="button" class="go" data-room="${room.id}">Step inside</button>` : ""}${saveBtn(`concept-01:${u.id}`, `Twin towers · Home ${u.id}`)}<button type="button" data-ask="pricing_requested">Request price</button></div>
-    <div class="sc-acts"><button type="button" data-ask="callback_requested">Request a callback</button><button type="button" data-ask="site_visit_requested">Book a site visit</button></div>` : ""}`;
+    <p class="sc-h">Home ${u.id}</p>
+    <p class="sc-line">${u.config} · about ${fmt(u.carpet)} sq ft · ${STATUS_LABEL[u.status]}</p>
+    ${pinned ? `<div class="sc-acts">${room ? `<button type="button" class="go" data-room="${room.id}">Step inside</button>` : ""}${HEART(`concept-01:${u.id}`, `Twin towers · Home ${u.id}`)}${waIcon()}</div>
+    <details class="sc-more"><summary>Details</summary><dl class="sc-f"><div><dt>Also</dt><dd>${u.extras}</dd></div></dl><p class="sc-line">Sample availability · ${STATUS_LABEL[u.status]}</p>
+    <div class="sc-asks"><button type="button" data-ask="pricing_requested">Request price</button><button type="button" data-ask="callback_requested">Request a callback</button><button type="button" data-ask="site_visit_requested">Book a site visit</button></div>${EMB ? "" : bookLink()}</details>` : ""}`;
 }
 function selectUnit(id, ev) {
   if (ev) play("pick");
@@ -800,6 +559,7 @@ sCard.addEventListener("click", (e) => {
   if (rm) { const room = ROOMS["concept-01"].find((r) => r.id === rm.dataset.room); openRoom(room, 1); return; }
   const ask = e.target.closest("[data-ask]");
   if (ask) openAsk(ask.dataset.ask);
+  if (unitSel && e.target.closest("[data-book]")) book();
 });
 /* Request sheet: name and phone, consent, creates a lead with this visit's activity */
 const askEl = $(".sr-ask");
@@ -847,19 +607,26 @@ function renderRooms(pickLevel) {
 }
 
 /* The floating card: follows the pointer over a floor, villa or plot; pins on click */
+const HEART = (k, label) => saveBtn(k, label).replace('class="save"', 'class="save" aria-label="Save to shortlist"');
+const waIcon = () => (CONFIG.whatsapp && !EMB ? `<a class="sc-wa" href="${waLink(`Hi Storey, I was exploring ${sampleText() || concept.title} and would like to talk.`)}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${$(".sr-wa-icon")?.innerHTML || ""}</a>` : "");
+const bookLink = () => `<button type="button" class="sc-book" data-book>${EMB ? "Book a site visit" : "Discuss my project"}</button>`;
+// one line that says what this is; everything else sits under Details
+function cardLine(it) {
+  const f = Object.fromEntries(it.facts), st = it.status && it.status !== "none" ? cap(it.status) : "";
+  const low = (v) => (v ? v.replace(/^About/, "about") : "");
+  const parts = concept.id === "concept-01" ? ["4 bedrooms", low(f["Carpet area"])]
+    : concept.id === "concept-02" ? [`${f.Bedrooms} bedrooms`, f.Plot && `${f.Plot} plot`]
+    : concept.id === "concept-03" ? [f.Area] : concept.id === "concept-04" ? [low(f["Carpet area"])] : it.facts.slice(0, 2).map(([, v]) => v);
+  return [...parts, st].filter(Boolean).join(" · ");
+}
 function cardHTML(it, pinned) {
-  const m = it.label.match(/^(Floor|Villa|Plot)\s+(.+)$/);
-  const big = m ? m[2] : "";
-  const name = m ? m[1] : it.label;
   const nx = NEXT[concept.id];
-  const st = it.status && it.status !== "none" ? it.status : "none";
   return `${pinned ? `<div class="sc-step"><button type="button" data-step="-1" aria-label="Previous">&lsaquo;</button><button type="button" data-step="1" aria-label="Next">&rsaquo;</button></div>` : ""}
     <p class="sc-k">${it.kicker || concept.title}</p>
-    <p class="sc-t"><span class="sc-name">${big ? name : it.label}</span>${big ? `<span class="sc-big">${big}</span>` : ""}</p>
-    ${it.text ? `<p class="sc-name" style="font-size:14px;margin-bottom:8px">${it.text}</p>` : ""}
-    <dl class="sc-f">${it.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-    <p class="sc-st ${st}">${st === "none" ? "" : `Sample availability · ${cap(st)}`}</p>
-    ${pinned ? `<div class="sc-acts">${nx ? `<button type="button" class="go" data-next>${nx[1]}</button>` : ""}${saveBtn(`${concept.id}:${it.id}`, `${concept.title} · ${it.kicker ? it.kicker + " · " : ""}${it.label}`)}</div>` : ""}`;
+    <p class="sc-h">${it.label}</p>
+    <p class="sc-line">${cardLine(it)}</p>
+    ${pinned ? `<div class="sc-acts">${nx ? `<button type="button" class="go" data-next>${nx[1]}</button>` : ""}${HEART(`${concept.id}:${it.id}`, `${concept.title} · ${it.kicker ? it.kicker + " · " : ""}${it.label}`)}${waIcon()}</div>
+    <details class="sc-more"><summary>Details</summary>${it.text ? `<p class="sc-line">${it.text}</p>` : ""}<dl class="sc-f">${it.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${it.status && it.status !== "none" ? `<p class="sc-line">Sample availability · ${cap(it.status)}</p>` : ""}${bookLink()}</details>` : ""}`;
 }
 function placeCard(x, y) {
   const w = sCard.offsetWidth, h = sCard.offsetHeight;
@@ -877,11 +644,14 @@ function select(id, quiet) {
   const it = overlayData?.items.find((x) => x.id === id);
   if (!it) return;
   selected = it; picked = it;
+  if (concept.id === "concept-01") ["cut_day", "cut_night"].forEach((f) => orbPreload(`renders/concept-01/photo/${f}.webp`));   // "Lift the roof" is next
   if (concept.id === "concept-01") { const [tw, fl] = it.id.split("-"); track("tower_selected", { project: "twin-towers", tower: tw }); track("floor_explored", { project: "twin-towers", tower: tw, floor: Number(fl) }); }
   setSample({ project: concept.title, home: `${it.kicker ? it.kicker + " · " : ""}${it.label}`, room: NONE });
   $$("polygon", sSvg).forEach((p) => p.classList.toggle("sel", p.dataset.id === id));
   sCard.innerHTML = cardHTML(it, true); sCard.hidden = false; sCard.classList.add("pinned");
   const [x, y] = polyPoint(it); placeCard(x, y);
+  const ys = it.poly.map((p) => p[1]), box = art.getBoundingClientRect();
+  sCard.classList.toggle("at-top", box.top + Math.max(...ys) * box.height > innerHeight * 0.55);   // phones: never cover the chosen floor
   if (!quiet) sHint.textContent = "";
 }
 sSvg.addEventListener("mousemove", (e) => {
@@ -905,7 +675,7 @@ sCard.addEventListener("click", (e) => {
   const st = e.target.closest("[data-step]");
   if (st) { const items = overlayData.items; select(items[(items.indexOf(selected) + Number(st.dataset.step) + items.length) % items.length].id); return; }
   if (e.target.closest("[data-next]")) showView(NEXT[concept.id][0], e);
-  if (e.target.closest("[data-book]")) book();
+  if (!unitSel && e.target.closest("[data-book]")) book();
 });
 
 /* Projects menu */
@@ -955,21 +725,24 @@ $(".sr-x").addEventListener("click", () => sr.close());
 // Esc closes the room or the menu first, then the showroom
 sr.addEventListener("cancel", (e) => {
   if (!sRoom.hidden) { e.preventDefault(); closeRoom(); }
+  else if (sheetOpen()) { e.preventDefault(); toggleSheet(false); }
   else if (!sProjects.hidden) { e.preventDefault(); toggleProjects(false); }
   else if (EMB) { e.preventDefault(); try { parent.postMessage({ source: "storey", event: "escape" }, "*"); } catch {} }   // lets the host page close its overlay
 });
-sr.addEventListener("close", () => { closeRoom(); toggleProjects(false); if (history.state?.sr === 1) history.back(); });
+sr.addEventListener("close", () => { toggleSheet(false); closeRoom(); toggleProjects(false); if (history.state?.sr === 1) history.back(); });
 addEventListener("popstate", () => { if (sr.open) sr.close(); });
 
 // The demo selection travels to the form as its own field, never into the visitor's notes
 function setSelection(text) {
+  if (!$(".talk-form")) return;
   $(".talk-form [name=selection]").value = text;
   $(".sel-text").textContent = text;
   $(".sel-line").hidden = !text;
 }
-$(".sel-x").addEventListener("click", () => setSelection(""));
+$(".sel-x")?.addEventListener("click", () => setSelection(""));
 function book() {
   if (EMB) { openAsk("site_visit_requested"); return; }
+  if (!$("#talk")) { location.href = "/#talk"; return; }
   sr.close();
   setSelection(sampleText());
   $("#talk").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
@@ -978,8 +751,9 @@ function book() {
 
 // Package buttons pick the package in the form; the visitor's own notes are never overwritten.
 $$("[data-package]").forEach((b) => b.addEventListener("click", (e) => {
+  if (!$(".talk-form")) return;
   e.preventDefault();
-  $(".talk-form select[name=package]").value = b.dataset.package;
+  const pk = $(".talk-form [name=package]"); if (pk) pk.value = b.dataset.package;
   if (b.dataset.note) { const more = $(".talk-form details.more"); if (more) more.open = true; const n = $(".talk-form textarea[name=message]"); if (n && !n.value) n.value = b.dataset.note; }
   $("#talk").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   setTimeout(() => $(".talk-form input[name=name]").focus({ preventScroll: true }), 600);
@@ -1021,11 +795,11 @@ function checkField(el) {
   $("#e-" + el.name).textContent = msg;
   return !msg;
 }
-Object.keys(CHECKS).forEach((n) => form.elements[n].addEventListener("blur", (e) => { if (e.target.value) checkField(e.target); }));
-form.addEventListener("submit", async (e) => {
+Object.keys(CHECKS).forEach((n) => form?.elements[n]?.addEventListener("blur", (e) => { if (e.target.value) checkField(e.target); }));
+form?.addEventListener("submit", async (e) => {
   e.preventDefault();
   status.className = "form-status"; status.textContent = "";
-  const bad = Object.keys(CHECKS).map((n) => form.elements[n]).filter((el) => !checkField(el));
+  const bad = Object.keys(CHECKS).map((n) => form.elements[n]).filter((el) => el && !checkField(el));
   if (bad.length) { if (bad[0].name === "email") $(".more").open = true; bad[0].focus(); return; }
   if (location.protocol === "file:") { status.textContent = "This form starts sending once the site is live."; status.classList.add("err"); return; }
   const btn = $("button[type=submit]", form);
@@ -1039,7 +813,8 @@ form.addEventListener("submit", async (e) => {
     if (!res.ok) throw new Error(String(res.status));
     createLead({ ...lead, ctx: {}, send: false });
     form.reset(); setSelection("");
-    status.textContent = "Thanks. We’ve received your details. We’ll contact you to discuss your project and quote."; play("done");
+    status.textContent = form.dataset.ok || "Thanks. We’ve received your details. We’ll contact you to discuss your project and quote."; play("done");
+    if (form.dataset.ok) form.classList.add("sent");
     status.classList.add("ok");
   } catch {
     // keep everything they typed
@@ -1048,7 +823,7 @@ form.addEventListener("submit", async (e) => {
   } finally { btn.disabled = false; }
 });
 
-if (CONFIG.whatsapp || CONFIG.email) {
+if ($(".talk-direct") && (CONFIG.whatsapp || CONFIG.email)) {
   const direct = $(".talk-direct");
   direct.hidden = false;
   const wa = $(".wa-link"), mail = $(".mail-link"), sep = $(".mail-sep");
@@ -1056,6 +831,86 @@ if (CONFIG.whatsapp || CONFIG.email) {
   else { wa.remove(); sep.remove(); direct.firstChild.textContent = "Prefer email? Write to "; }
   if (CONFIG.email) { mail.href = `mailto:${CONFIG.email}`; mail.textContent = CONFIG.email; } else { mail.remove(); sep.remove(); }
 }
+
+/* ======================= Calm explorer: the picture first, everything else one tap away ======================= */
+const small = matchMedia("(max-width: 640px)"), touch = matchMedia("(hover: none)").matches;
+const make = (tag, cls, html = "", label = "") => { const n = document.createElement(tag); n.className = cls; n.innerHTML = html; if (tag === "button") n.type = "button"; if (label) n.setAttribute("aria-label", label); return n; };
+const icon = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const fBtn = make("button", "sr-filter", `${icon("M4 7h16M7 12h10M10 17h4")}<span>Filter</span>`, "Filters and views");
+const backBtn = make("button", "sr-back", icon("M15 5l-7 7 7 7"), "Back");
+const sheet = make("div", "sr-sheet");
+sheet.hidden = true; sheet.setAttribute("role", "group"); sheet.setAttribute("aria-label", "Filters and views");
+const sheetX = make("button", "sr-sheet-x", "&times;", "Close options"), more = make("button", "sr-more", "Other concepts"), tools = make("div", "sr-tools");
+const waIconSrc = $(".sr-wa svg"); if (waIconSrc) { const t = make("template", "sr-wa-icon"); t.innerHTML = waIconSrc.outerHTML; sr.append(t); }
+const title = $(".sr-title"), note = $(".sr-note"), listChip = $(".sr-list");
+$(".sr-intro").append(note);
+sr.append(fBtn, backBtn, sheet);
+sr.classList.add("calm");
+title.setAttribute("role", "button"); title.tabIndex = EMB ? -1 : 0;
+// remember where things came from, so a wider window puts them back
+const movable = [$(".sr-levels"), $(".sr-find"), $(".sr-floor"), sRooms, sTime, $(".sr-snd"), $(".sr-wa"), EMB ? null : $(".sr-top .sr-book")].filter(Boolean)
+  .map((el) => { const at = document.createComment(""); el.before(at); return { el, at }; });
+function arrange() {
+  toggleSheet(false);
+  if (small.matches) {
+    sheet.replaceChildren(sheetX, ...movable.map((m) => m.el).filter((el) => !el.matches(".sr-snd, .sr-wa, .sr-book")), tools);
+    tools.replaceChildren(...movable.map((m) => m.el).filter((el) => el.matches(".sr-snd, .sr-wa, .sr-book")), ...(EMB ? [] : [more]));
+    sr.append(listChip);
+  } else {
+    movable.forEach((m) => m.at.after(m.el));
+    $(".sr-top .sr-levels").after(listChip);
+    sheet.replaceChildren();
+  }
+}
+function sheetOpen() { return !sheet.hidden || sr.classList.contains("filt-open"); }
+function toggleSheet(on = !sheetOpen()) {
+  const was = sheetOpen();
+  sheet.hidden = !(on && small.matches); sr.classList.toggle("filt-open", on && !small.matches);
+  fBtn.setAttribute("aria-expanded", String(on));
+  if (on && small.matches) { sCard.hidden = true; sheetX.focus({ preventScroll: true }); }
+  else if (!on && was && sheet.contains(document.activeElement)) fBtn.focus({ preventScroll: true });
+}
+fBtn.addEventListener("click", () => toggleSheet());
+sheetX.addEventListener("click", () => toggleSheet(false));
+backBtn.addEventListener("click", (e) => { toggleSheet(false); unitSel = null; showView(0, e); });
+more.addEventListener("click", (e) => { e.stopPropagation(); toggleSheet(false); toggleProjects(true); });
+title.addEventListener("click", () => { if (small.matches) toggleSheet(true); else toggleProjects(); });
+title.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); title.click(); } });
+$(".sr-levels").addEventListener("click", (e) => { if (e.target.closest("button")) toggleSheet(false); });
+sRooms.addEventListener("click", () => toggleSheet(false));
+// a tap on the sky puts the card and the sheet away
+stage.addEventListener("click", (e) => {
+  if (e.target.closest("polygon, .sr-pin")) return;
+  if (sheetOpen()) { toggleSheet(false); return; }
+  if (sCard.hidden) return;
+  sCard.hidden = true; sCard.classList.remove("pinned"); selected = null; unitSel = null; $$("polygon", sSvg).forEach((p) => p.classList.remove("sel"));
+});
+function calmView(k) {
+  toggleSheet(false);
+  title.textContent = concept.title;
+  sr.classList.toggle("deep", k > 0);
+  sr.classList.toggle("pick", !!concept.views[k].overlay);
+  if (small.matches && concept.id === "concept-01" && concept.views[k].overlay) requestAnimationFrame(() => { stage.scrollLeft = 0.6601 * art.offsetWidth - stage.clientWidth / 2; });   // both towers in the frame
+}
+// one pass of light up the floors, then a short line, both only the first time
+let swept = false;
+function sweep() {
+  if (swept || reduce) return; swept = true;
+  const list = $$("polygon", sSvg).map((p) => ({ p, y: Math.max(...p.getAttribute("points").split(" ").map((q) => Number(q.split(",")[1]))) })).sort((a, b) => b.y - a.y);
+  const lo = list[0]?.y ?? 1, hi = list.at(-1)?.y ?? 0;
+  list.forEach(({ p, y }) => p.style.setProperty("--d", `${(((lo - y) / Math.max(0.001, lo - hi)) * 0.85).toFixed(2)}s`));
+  sr.classList.add("sweep"); setTimeout(() => sr.classList.remove("sweep"), 1500);
+  const cue = make("span", "sr-once", touch ? `Tap a floor${concept.id === "concept-01" ? ". Swipe to turn" : ""}` : "Choose a floor");
+  if (concept.id !== "concept-01" && concept.id !== "concept-04") cue.textContent = PICK_HINT[concept.id];
+  sr.append(cue); setTimeout(() => cue.remove(), 3300);
+}
+// phones: the room fills the screen, with a way back and a way out
+const rcShut = make("button", "rc-shut", "&times;", "Close the showroom");
+$(".rc").append(rcShut);
+rcShut.addEventListener("click", () => sr.close());
+if (EMB) rcShut.hidden = true;
+small.addEventListener("change", arrange);
+arrange();
 
 /* ======================= Embed: open the client's project at once ======================= */
 if (EMB) {
@@ -1081,10 +936,10 @@ const waLink = (text) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURICompo
 const waFloat = $(".wa-float"), srWa = $(".sr-wa");
 if (!CONFIG.whatsapp || EMB) { waFloat?.remove(); srWa?.remove(); }
 else {
-  waFloat.href = waLink("Hi Storey, I'd like to talk about a project.");
+  if (waFloat) waFloat.href = waLink("Hi Storey, I'd like to talk about a project.");
   const upd = () => { srWa.href = waLink(`Hi Storey, I was exploring ${sampleText() || concept?.title || "your demo"} and would like to talk.`); };
   srWa.addEventListener("pointerdown", upd); srWa.addEventListener("focus", upd); upd();
-  [srWa, waFloat].forEach((a) => a.addEventListener("click", () => track("whatsapp_opened", { project: concept ? PROJ[concept.id] || "" : "" })));
+  [srWa, waFloat].filter(Boolean).forEach((a) => a.addEventListener("click", () => track("whatsapp_opened", { project: concept ? PROJ[concept.id] || "" : "" })));
 }
 
 /* ======================= Floor stepper and tower locator in the floor picker ======================= */
