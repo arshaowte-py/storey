@@ -15,7 +15,7 @@
 <section id="show" aria-label="Arvaana, choose a home">
   <header class="s-top">
     <a class="mark" href="#show">ARVAANA<span>Balewadi, Pune</span></a>
-    <nav aria-label="Sections"><a href="#amenities">Amenities</a><a href="#explore">Explore in 3D</a><a class="wide-only" href="#location">Location</a><a href="#enquire">Enquire</a></nav>
+    <nav aria-label="Sections"><a href="#amenities">Amenities</a><button data-walk="entry">Walk through</button><a class="wide-only" href="#location">Location</a><a href="#enquire">Enquire</a></nav>
   </header>
   <div id="s-hero" tabindex="0" aria-label="The tower from the west. Use arrow keys to choose a floor and Enter to view it.">
     <div id="s-plane">
@@ -36,41 +36,14 @@
       <svg id="s-hits"></svg>
       <div id="s-dots"></div>
     </div>
+    <div class="s-zoom" role="group" aria-label="Zoom the plan"><button data-z="1" aria-label="Zoom in">+</button><button data-z="-1" aria-label="Zoom out">&#8722;</button><button data-z="0">Fit</button><span class="mouse">Scroll to zoom, drag to move</span></div>
     <aside id="s-panel"></aside>
   </div>
-  <div id="s-room" hidden><img id="s-roomimg" alt=""><div id="s-roomtext"></div></div>
 </section>
 
 <section id="amenities" aria-label="Amenities">
   <div class="am-head"><h2>Above the homes</h2><div class="am-ctl"><span id="am-n"></span><button data-am="-1" aria-label="Previous">&#8592;</button><button data-am="1" aria-label="Next">&#8594;</button></div></div>
   <div id="am-strip"></div>
-</section>
-
-<div id="explore" class="explore-head"><h2>Explore in 3D</h2><p>Turn the tower, open any floor, stand on the sit-out.</p></div>
-<section id="explorer" aria-label="3D model of the tower">
-  <canvas id="c" aria-label="Real-time model of Arvaana. Use the floor list to choose a floor."></canvas>
-  <img id="fallback" src="/kundan_arvaana/img/night.jpg" alt="Developer's render of Arvaana at night" hidden>
-  <div id="labels"></div>
-  <header id="top">
-    <a class="mark" href="#explorer" data-home>ARVAANA<span>Balewadi, Pune</span></a>
-    <div class="tools">
-      <div class="seg" role="group" aria-label="Time of day" id="time">
-        <button data-time="day" aria-pressed="true">Golden hour</button><button data-time="dusk" aria-pressed="false">Blue hour</button>
-      </div>
-      <a class="btn line" href="#enquire">Enquire</a>
-    </div>
-  </header>
-  <div id="hero">
-    <h2>Thirty-three floors of homes.</h2>
-    <p>4 and 4.5 BHK in Balewadi. Choose a floor on the tower.</p>
-    <p class="row"><button class="btn" id="start">Open floor 18</button><a class="btn line" href="#renders">See the renders</a></p>
-  </div>
-  <aside id="card" hidden aria-live="polite"></aside>
-  <nav id="rail" aria-label="Floors"></nav>
-  <div id="chips" role="group" aria-label="Show floors by type"></div>
-  <div id="north" hidden aria-label="North direction"><svg viewBox="0 0 40 40" width="40" height="40"><g><path d="M20 4l6 17h-12z" fill="#d99a6c"/><path d="M20 36l-6-15h12z" fill="#6b5548"/><text x="20" y="19" text-anchor="middle">N</text></g></svg></div>
-  <p id="loading" role="status">Loading the model</p>
-  <p id="rt">Real-time model</p>
 </section>
 
 <section id="renders" class="page">
@@ -97,12 +70,6 @@
   <div id="stillgrid"></div>
 </section>
 
-<section id="inside" class="page" hidden>
-  <h2>Look around inside</h2>
-  <p>360 degree views from the real-time model's scenes. Drag to turn.</p>
-  <div id="gallery"></div>
-</section>
-
 <section id="facts" class="page">
   <h2>The building in figures</h2>
   <dl class="figures">
@@ -121,7 +88,6 @@
   <p class="amen">Temperature-controlled pool (partly covered), poolside deck, kids' splash pool, Skyline Deck, Serenity Cove, cinema suite, co-working space, indoor games, green lounge and changing rooms.</p>
   <p class="amen">Also planned, floor not specified: leisure lounge, fitness and wellness studio, creche.</p>
   <p><small>Amenity names from www.arvaana.com.</small></p>
-  <p class="row"><button class="btn line" data-go="34">Open the 34th floor</button><button class="btn line" data-go="35">Open the roof</button></p>
 </section>
 
 <section id="location" class="page">
@@ -145,7 +111,16 @@
 <footer class="page">
   <p><small>Images are artist's impressions. Floors 7, 12, 16, 19, 20, 21, 25, 30, 32 and 33 follow the typical layout pattern; layouts, areas and specifications are subject to the developer's final plans. MahaRERA PR1260002600277. Made by Storey.</small></p>
 </footer>
-<div id="modal" hidden role="dialog" aria-modal="true"><button class="btn line" id="close">Close</button><div id="modalbody"></div></div>
+<div id="walk" hidden role="dialog" aria-modal="true" aria-label="Walk through the home">
+  <canvas id="w-c" tabindex="0" aria-label="Inside the home. Drag to look around. W, A, S and D walk, arrow keys turn, or click the floor."></canvas>
+  <p id="w-toast" role="status"></p>
+  <header><span class="mark">ARVAANA</span><button id="w-close">Leave the home</button></header>
+  <div id="w-foot">
+    <div><h2 id="w-name" aria-live="polite"></h2><p id="w-dim"></p><p class="s-row"><button class="s-go" id="w-tour">Guided walk</button></p><small id="w-note"></small></div>
+    <div id="w-side"><div id="w-plan" aria-label="Plan. Choose a room to go there."></div>
+      <p id="w-help"><span class="mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk. Drag to look around.</span><span class="touch">Drag to look. Tap the floor to walk.</span></p></div>
+  </div>
+</div>
 <script src="/kundan_arvaana/data/manifest.js"></script>
 <script src="/kundan_arvaana/app.js"></script>
 </body>
