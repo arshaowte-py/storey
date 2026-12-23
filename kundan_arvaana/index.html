@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* served without a trailing slash: fix the base so relative files resolve */if(location.protocol!=="file:"&&!/\/(index\.html)?$/.test(location.pathname))history.replaceState(null,"",location.pathname+"/"+location.search+location.hash)</script>
+<script>if(/^http/.test(location.protocol)&&!/(\/|\.html?)$/.test(location.pathname))history.replaceState(null,"",location.pathname+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Arvaana, Balewadi</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/kundan_arvaana/app.css">
+</head>
+<body>
+<main>
+<section id="show" aria-label="Arvaana, choose a home">
+  <header class="s-top">
+    <a class="mark" href="#show">ARVAANA<span>Balewadi, Pune</span></a>
+    <nav aria-label="Sections"><a href="#amenities">Amenities</a><a href="#explore">Explore in 3D</a><a class="wide-only" href="#location">Location</a><a href="#enquire">Enquire</a></nav>
+  </header>
+  <div id="s-hero" tabindex="0" aria-label="The tower from the west. Use arrow keys to choose a floor and Enter to view it.">
+    <div id="s-plane">
+      <img id="s-heroimg" alt="Artist's impression of the Arvaana tower from the west at dusk" draggable="false" fetchpriority="high">
+      <svg id="s-dim" viewBox="0 0 2560 1440" preserveAspectRatio="none" aria-hidden="true"><path fill-rule="evenodd"/></svg>
+      <svg id="s-glowa" class="s-glow" viewBox="0 0 2560 1440" preserveAspectRatio="none" aria-hidden="true"><polygon class="halo"/><polygon class="oth"/><polygon class="sel"/></svg>
+      <svg id="s-glowb" class="s-glow" viewBox="0 0 2560 1440" preserveAspectRatio="none" aria-hidden="true"><polygon class="halo"/><polygon class="oth"/><polygon class="sel"/></svg>
+    </div>
+    <div id="s-scrub" aria-hidden="true"></div>
+    <div class="s-title"><h1>Two homes to a floor.</h1><p><span class="mouse">Point at a floor to look inside.</span><span class="touch">Slide along the tower to choose a floor.</span></p></div>
+    <i id="s-lead"></i>
+    <aside id="s-card" aria-live="polite"></aside>
+  </div>
+  <div id="s-cut" hidden>
+    <div id="s-stage">
+      <div><div id="s-pics"><img id="s-cuta" alt="" draggable="false"><img id="s-cutb" alt="" draggable="false"></div></div>
+      <div id="s-lift" aria-hidden="true"><div><img alt=""></div></div>
+      <svg id="s-hits"></svg>
+      <div id="s-dots"></div>
+    </div>
+    <aside id="s-panel"></aside>
+  </div>
+  <div id="s-room" hidden><img id="s-roomimg" alt=""><div id="s-roomtext"></div></div>
+</section>
+
+<section id="amenities" aria-label="Amenities">
+  <div class="am-head"><h2>Above the homes</h2><div class="am-ctl"><span id="am-n"></span><button data-am="-1" aria-label="Previous">&#8592;</button><button data-am="1" aria-label="Next">&#8594;</button></div></div>
+  <div id="am-strip"></div>
+</section>
+
+<div id="explore" class="explore-head"><h2>Explore in 3D</h2><p>Turn the tower, open any floor, stand on the sit-out.</p></div>
+<section id="explorer" aria-label="3D model of the tower">
+  <canvas id="c" aria-label="Real-time model of Arvaana. Use the floor list to choose a floor."></canvas>
+  <img id="fallback" src="/kundan_arvaana/img/night.jpg" alt="Developer's render of Arvaana at night" hidden>
+  <div id="labels"></div>
+  <header id="top">
+    <a class="mark" href="#explorer" data-home>ARVAANA<span>Balewadi, Pune</span></a>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Time of day" id="time">
+        <button data-time="day" aria-pressed="true">Golden hour</button><button data-time="dusk" aria-pressed="false">Blue hour</button>
+      </div>
+      <a class="btn line" href="#enquire">Enquire</a>
+    </div>
+  </header>
+  <div id="hero">
+    <h2>Thirty-three floors of homes.</h2>
+    <p>4 and 4.5 BHK in Balewadi. Choose a floor on the tower.</p>
+    <p class="row"><button class="btn" id="start">Open floor 18</button><a class="btn line" href="#renders">See the renders</a></p>
+  </div>
+  <aside id="card" hidden aria-live="polite"></aside>
+  <nav id="rail" aria-label="Floors"></nav>
+  <div id="chips" role="group" aria-label="Show floors by type"></div>
+  <div id="north" hidden aria-label="North direction"><svg viewBox="0 0 40 40" width="40" height="40"><g><path d="M20 4l6 17h-12z" fill="#d99a6c"/><path d="M20 36l-6-15h12z" fill="#6b5548"/><text x="20" y="19" text-anchor="middle">N</text></g></svg></div>
+  <p id="loading" role="status">Loading the model</p>
+  <p id="rt">Real-time model</p>
+</section>
+
+<section id="renders" class="page">
+  <h2>The developer's renders</h2>
+  <figure class="wide"><img src="/kundan_arvaana/img/gate.jpg" loading="lazy" alt="Entrance gate with the wave mural and the tower behind, at dusk"><figcaption>Developer's render. Entrance gate</figcaption></figure>
+  <div class="pair">
+    <figure><img src="/kundan_arvaana/img/aerial.jpg" loading="lazy" alt="Aerial view of the tower's east face above Balewadi"><figcaption>Developer's render. East face from the air</figcaption></figure>
+    <figure><img src="/kundan_arvaana/img/night.jpg" loading="lazy" alt="The glass west front lit at night, seen from the road"><figcaption>Developer's render. West front at night</figcaption></figure>
+  </div>
+  <figure class="wide"><img src="/kundan_arvaana/img/porch.jpg" loading="lazy" alt="Entrance porch with wave paving and basement ramp"><figcaption>Developer's render. Porch and forecourt</figcaption></figure>
+  <div class="stills">
+    <figure><img src="/kundan_arvaana/img/lobby.jpg" loading="lazy" alt="Entrance lobby with seating"><figcaption>Developer's render. Lobby</figcaption></figure>
+    <figure><img src="/kundan_arvaana/img/living.jpg" loading="lazy" alt="Living and dining room with tall windows"><figcaption>Developer's render. Living room</figcaption></figure>
+    <figure><img src="/kundan_arvaana/img/terrace.jpg" loading="lazy" alt="Terrace garden with a round deck at dusk"><figcaption>Developer's render. Terrace garden</figcaption></figure>
+    <figure><img src="/kundan_arvaana/img/theatre.jpg" loading="lazy" alt="Cinema room with recliner seats"><figcaption>Developer's render. Theatre</figcaption></figure>
+    <figure><img src="/kundan_arvaana/img/pool.jpg" loading="lazy" alt="A hand touching water in evening light"><figcaption>Developer's film still. Pool mood</figcaption></figure>
+    <figure><img src="/kundan_arvaana/img/bedroom.jpg" loading="lazy" alt="Bedroom facing a wide window"><figcaption>Developer's render. Bedroom</figcaption></figure>
+  </div>
+</section>
+
+<section id="gallery-stills" class="page" hidden>
+  <h2>Gallery</h2>
+  <p>Artist's impressions.</p>
+  <div id="stillgrid"></div>
+</section>
+
+<section id="inside" class="page" hidden>
+  <h2>Look around inside</h2>
+  <p>360 degree views from the real-time model's scenes. Drag to turn.</p>
+  <div id="gallery"></div>
+</section>
+
+<section id="facts" class="page">
+  <h2>The building in figures</h2>
+  <dl class="figures">
+    <div><dt>Floors of homes</dt><dd>33</dd></div><div><dt>Homes</dt><dd>66</dd></div><div><dt>Homes per floor</dt><dd>2</dd></div>
+    <div><dt>Site, about</dt><dd>1 acre</dd></div><div><dt>Home sizes</dt><dd>4 and 4.5 BHK</dd></div>
+  </dl>
+  <ul class="plain">
+    <li>3 basements, ground floor and 33 floors <small>housiey.com</small></li>
+    <li>4 lifts and 2 staircases <small>Drawings and housiey.com</small></li>
+    <li>Completion date 31 December 2030 <small>MahaRERA record, via Square Yards</small></li>
+    <li>Survey No. 38, near Sai Chowk, Balewadi, Pune 411045 <small>Property portals</small></li>
+    <li>MahaRERA PR1260002600277</li>
+    <li><a href="https://www.arvaana.com" rel="noopener" target="_blank">www.arvaana.com</a></li>
+  </ul>
+  <h3>Amenities</h3>
+  <p class="amen">Temperature-controlled pool (partly covered), poolside deck, kids' splash pool, Skyline Deck, Serenity Cove, cinema suite, co-working space, indoor games, green lounge and changing rooms.</p>
+  <p class="amen">Also planned, floor not specified: leisure lounge, fitness and wellness studio, creche.</p>
+  <p><small>Amenity names from www.arvaana.com.</small></p>
+  <p class="row"><button class="btn line" data-go="34">Open the 34th floor</button><button class="btn line" data-go="35">Open the roof</button></p>
+</section>
+
+<section id="location" class="page">
+  <h2>Where it is</h2>
+  <div id="map"></div>
+  <p><small>Redrawn from the supplied location map with north at the top. Not to scale.</small></p>
+</section>
+
+<section id="enquire" class="page">
+  <h2>Enquire</h2>
+  <p>Preview form. Nothing is sent yet.</p>
+  <form id="form" autocomplete="off">
+    <label>Name<input name="n" required></label>
+    <label>Phone<input name="p" type="tel" required></label>
+    <label>Home of interest<select name="t"><option>Not sure yet</option><option>Type 01, 4.5 BHK</option><option>Type 02, 4.5 BHK</option><option>Type 03, 4.5 BHK</option><option>Type 04, 4 BHK</option></select></label>
+    <button class="btn">Enquire</button>
+    <p id="sent" role="status"></p>
+  </form>
+</section>
+</main>
+<footer class="page">
+  <p><small>Images are artist's impressions. Floors 7, 12, 16, 19, 20, 21, 25, 30, 32 and 33 follow the typical layout pattern; layouts, areas and specifications are subject to the developer's final plans. MahaRERA PR1260002600277. Made by Storey.</small></p>
+</footer>
+<div id="modal" hidden role="dialog" aria-modal="true"><button class="btn line" id="close">Close</button><div id="modalbody"></div></div>
+<script src="/kundan_arvaana/data/manifest.js"></script>
+<script src="/kundan_arvaana/app.js"></script>
+</body>
+</html>
