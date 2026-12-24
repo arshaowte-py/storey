@@ -8,28 +8,36 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Arvaana, Balewadi</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/kundan_arvaana/app.css?v=c5a9744a">
+<link rel="stylesheet" href="/kundan_arvaana/app.css?v=0c1bebf4">
 </head>
 <body>
 <main>
+<div id="journey">
 <section id="show" aria-label="Arvaana, choose a home">
   <header class="s-top">
-    <a class="mark" href="#show">ARVAANA<span>Balewadi, Pune</span></a>
-    <nav aria-label="Sections"><a href="#amenities">Amenities</a><button data-walk="entry">Walk through</button><a class="wide-only" href="#location">Location</a><a href="#enquire">Enquire</a></nav>
+    <a class="mark" href="#journey" data-go="top">ARVAANA<span>Balewadi, Pune</span></a>
+    <nav aria-label="Sections"><a href="#journey" data-go="0">Amenities</a><a class="wide-only" href="#journey" data-go="end">Choose a floor</a><button data-walk="entry">Walk through</button><a href="#enquire">Enquire</a></nav>
   </header>
   <div id="s-hero" tabindex="0" aria-label="The tower from the west. Use arrow keys to choose a floor and Enter to view it.">
     <div id="s-plane">
       <img id="s-heroimg" alt="Artist's impression of the Arvaana tower from the west at dusk" draggable="false" fetchpriority="high">
+      <canvas id="s-sky" aria-hidden="true"></canvas>
       <canvas id="s-base" aria-hidden="true"></canvas>
+      <canvas id="s-crown" aria-hidden="true"></canvas>
       <div id="s-dim" aria-hidden="true"></div>
       <canvas id="s-glowa" class="s-glow" aria-hidden="true"></canvas>
       <canvas id="s-glowb" class="s-glow" aria-hidden="true"></canvas>
     </div>
-    <div id="s-scrub" aria-hidden="true"></div>
-    <div class="s-title"><p class="where">Arvaana by Kundan Spaces, Balewadi</p><h1>Two homes to a floor.</h1><p><span class="mouse">Point at a floor to look inside.</span><span class="touch">Slide along the tower to choose a floor.</span></p></div>
-    <aside id="s-plate"><h2>Arvaana</h2><p>By Kundan Spaces</p><p>Balewadi, Pune<br>33 floors, 66 homes</p><a href="#location">See the location</a><a href="#amenities">See the amenities</a></aside>
+    <canvas id="j-c" aria-hidden="true"></canvas>
+    <div id="j-shade" aria-hidden="true"></div>
+    <div id="j-words"></div>
+    <nav id="j-list" aria-label="Places"></nav>
+    <div class="s-title t-open"><p class="where">Arvaana by Kundan Spaces, Balewadi</p><h1>Two homes to a floor.</h1><a class="j-cue" href="#journey" data-go="0">Scroll to explore</a></div>
+    <div class="s-title t-choose"><h2>Now choose your floor.</h2><p><span class="mouse">Point at a floor to look inside.</span><span class="touch">Tap a floor on the tower to look inside.</span></p></div>
+    <aside id="s-plate"><h2>Arvaana</h2><p>By Kundan Spaces</p><p>Balewadi, Pune<br>33 floors, 66 homes</p><a href="#location">See the location</a><a href="#journey" data-go="0">See the amenities</a></aside>
     <i id="s-lead"></i>
     <aside id="s-card" aria-live="polite"></aside>
+    <div id="j-dip" aria-hidden="true"></div>
   </div>
   <div id="s-cut" hidden>
     <div id="s-stage">
@@ -42,11 +50,8 @@
     <aside id="s-panel"></aside>
   </div>
 </section>
-
-<section id="amenities" aria-label="Amenities">
-  <div class="am-head"><h2>Above the homes</h2><div class="am-ctl"><span id="am-n"></span><button data-am="-1" aria-label="Previous">&#8592;</button><button data-am="1" aria-label="Next">&#8594;</button></div></div>
-  <div id="am-strip"></div>
-</section>
+<i id="s-safe" aria-hidden="true"></i>
+</div>
 
 <section id="renders" class="page">
   <h2>The developer's renders</h2>
@@ -124,6 +129,6 @@
   </div>
 </div>
 <script src="/kundan_arvaana/data/manifest.js"></script>
-<script src="/kundan_arvaana/app.js?v=25aea515"></script>
+<script src="/kundan_arvaana/app.js?v=0a1ec1f8"></script>
 </body>
 </html>
